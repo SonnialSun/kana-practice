@@ -37,6 +37,7 @@
 body {
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
   padding: clamp(24px, 8vh, 72px) clamp(14px, 5vw, 44px);
   background:
     radial-gradient(ellipse at 25% 0%, #f9fafc 0%, #f9fafc00 56%),
@@ -129,7 +130,7 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 legend { margin-bottom: 8px; }
 button, select { font: inherit; }
 .segmented { display: flex; gap: 4px; }
-.segmented button, select, .actions button {
+.segmented button, select {
   min-height: 44px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
@@ -162,12 +163,18 @@ button, select { font: inherit; }
   pointer-events: none;
 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.card { margin: 24px auto 0; padding: 0; }
+.card {
+  position: relative;
+  left: 50%;
+  width: min(900px, calc(100vw - 24px));
+  margin: 24px 0 0;
+  transform: translateX(-50%);
+}
 .deck-stack {
-  --stack-edge: clamp(9px, 2vw, 14px);
+  --stack-edge: clamp(6px, 1.6vw, 11px);
   position: relative;
   isolation: isolate;
-  margin-inline-end: calc(var(--stack-edge) * 2);
+  margin-inline: calc(var(--stack-edge) * 2);
   touch-action: pan-y pinch-zoom;
 }
 .deck-stack::before, .deck-stack::after {
@@ -179,23 +186,21 @@ button, select { font: inherit; }
   border-radius: var(--radius-shell);
 }
 .deck-stack::before {
-  inset: 18px calc(var(--stack-edge) * -2) 18px 20px;
-  background: linear-gradient(155deg, #e8eef4, #cfdae4);
-  box-shadow: 2px 6px 15px #35475920;
+  inset: 20px calc(var(--stack-edge) * -2);
+  background: linear-gradient(155deg, #e6edf3, #cfdbe5);
+  box-shadow: 0 6px 16px #35475920;
 }
 .deck-stack::after {
-  inset: 9px calc(var(--stack-edge) * -1) 9px 10px;
-  background: linear-gradient(155deg, #f6f8fa, #dfe6ed);
-  box-shadow: 2px 4px 13px #35475919;
+  inset: 10px calc(var(--stack-edge) * -1);
+  background: linear-gradient(155deg, #f5f8fa, #dfe7ee);
+  box-shadow: 0 4px 13px #35475919;
 }
-.deck-stack[data-layers="1"]::before,
-.deck-stack[data-layers="0"]::before,
-.deck-stack[data-layers="0"]::after { visibility: hidden; }
 .study-card {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   width: 100%;
-  gap: 0;
-  padding: clamp(17px, 4vw, 30px);
+  min-height: clamp(350px, 59svh, 560px);
+  padding: clamp(54px, 8vh, 72px) clamp(15px, 4vw, 32px) clamp(18px, 4vh, 30px);
   border: 1px solid #fff;
   border-radius: var(--radius-shell);
   background: linear-gradient(155deg, #fcfdfe, #f2f5f8 70%, #edf1f5);
@@ -205,9 +210,46 @@ button, select { font: inherit; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
-  transform: translateX(var(--drag, 0px));
+  transform: translateX(var(--drag, 0px)) rotate(var(--tilt, 0deg));
 }
-.card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.outgoing-card {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.card-navigation {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.card-navigation button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--secondary);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.card-navigation button:disabled { opacity: .34; cursor: default; }
+.card-navigation button::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+#previous::after { transform: rotate(225deg); }
 #counter {
   color: var(--secondary);
   font-size: 13px;
@@ -219,7 +261,8 @@ button, select { font: inherit; }
   display: flex;
   align-items: stretch;
   gap: clamp(8px, 3.3vw, 28px);
-  margin: 18px 0 8px;
+  align-self: center;
+  margin: 0 0 8px;
 }
 .tile {
   flex: 1;
@@ -237,7 +280,7 @@ button, select { font: inherit; }
   line-height: 1.13;
 }
 .glyphs[data-compound] .glyph { font-size: clamp(33px, 10.75vw, 93px); white-space: nowrap; }
-.glyphs[data-word] .glyph { font-size: clamp(14px, 4.9vw, 46px); line-height: 1.35; white-space: nowrap; }
+.glyphs[data-word] .glyph { font-size: clamp(15px, 5.75vw, 52px); line-height: 1.35; white-space: nowrap; }
 .glyph mark { color: var(--ink); background: #d7dfe7; border-radius: .18em; }
 .tile-label { color: var(--secondary); font-size: 13px; }
 .answer { display: grid; align-content: center; gap: 4px; min-height: 84px; text-align: center; }
@@ -245,63 +288,57 @@ button, select { font: inherit; }
 .romaji { font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
 .note, .hint, .sound-status { margin: 0; }
 .sound-status:not(:empty) { margin-top: 8px; color: #a33a3a; font-size: 13px; text-align: center; }
-.card-action {
-  display: flex;
-  justify-self: end;
-  align-items: center;
-  gap: 7px;
-  min-height: 26px;
-  padding-top: 4px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.card-action::after,
-#previous::before, #next::after {
+.speaker {
+  justify-self: center;
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border: 1px solid #fffd;
+  border-radius: 50%;
+  background: #ffffff91;
+  color: #394959;
+  box-shadow: 0 4px 13px #34465916, var(--highlight);
+}
+.speaker-mark { position: relative; display: block; width: 22px; height: 22px; }
+.speaker-mark::before {
   content: "";
-  width: 6px;
-  height: 6px;
-  border-top: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
-  transform: rotate(45deg);
+  position: absolute;
+  inset: 2px auto 2px 0;
+  width: 12px;
+  background: currentColor;
+  clip-path: polygon(0 33%, 35% 33%, 100% 0, 100% 100%, 35% 67%, 0 67%);
 }
-#previous::before, #next::after { display: none; }
-#previous::before { transform: rotate(225deg); }
-.actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
-.actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border-color: var(--line);
-  background: var(--glass-strong);
-  padding-inline: 12px;
-  cursor: pointer;
+.speaker-wave, .speaker-wave::after {
+  position: absolute;
+  border: 1.5px solid transparent;
+  border-right-color: currentColor;
+  border-radius: 50%;
 }
-.actions button:disabled { opacity: .45; cursor: default; }
+.speaker-wave { inset: 2px 0 2px 4px; }
+.speaker-wave::after { content: ""; inset: 2px; }
 .segmented button[aria-pressed="true"] {
   border-color: rgba(255,255,255,.08);
   background: var(--selected);
   color: var(--selected-text);
   box-shadow: var(--selected-shadow);
 }
-.card kbd {
-  padding: 1px 5px;
-  border: 1px solid #89909966;
-  border-radius: var(--radius-badge);
-  color: var(--secondary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  white-space: nowrap;
-}
 .touch-guide { display: none; }
 @media (hover: hover) {
-  .actions button:not(:disabled):hover,
+  .card-navigation button:not(:disabled):hover,
   .segmented button[aria-pressed="false"]:hover { background: var(--glass-strong); box-shadow: var(--highlight); }
-  .study-card:hover .card-action { text-decoration: underline; text-underline-offset: 3px; }
+  .study-card:hover .speaker { background: #fff; color: var(--ink); }
 }
-.actions button:not(:disabled):active, .segmented button:active { box-shadow: inset 0 1px 4px rgba(0,0,0,.15); }
+.segmented button:active { box-shadow: inset 0 1px 4px rgba(0,0,0,.15); }
 .voice-field { width: min(230px, 100%); align-content: start; }
 .voice-field select { text-overflow: ellipsis; }
 .voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -312,22 +349,21 @@ button, select { font: inherit; }
   .settings-fields { gap: 12px; }
   .settings-fields > * { width: 100%; }
   .segmented button { flex: 1; padding-inline: 4px; }
-  .card { margin-top: 18px; }
+  .card { width: calc(100vw - 12px); margin-top: 18px; }
 }
 @media (max-width: 340px) {
   .answer { min-height: 104px; }
 }
 @media (hover: none) and (pointer: coarse) {
-  .card kbd, .keyboard-guide { display: none; }
+  .keyboard-guide { display: none; }
   .touch-guide { display: inline; }
-  #previous::before, #next::after { display: block; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .settings, .study-card { background: #f0f2f5; }
 }
 @media (forced-colors: active) {
   .segmented button[aria-pressed="true"] { border-color: Highlight; color: Highlight; }
-  .scope-control::after { background: ButtonText; forced-color-adjust: none; }
+  .scope-control::after, .speaker-mark::before { background: ButtonText; forced-color-adjust: none; }
 }
 </style>
 </head>
@@ -335,7 +371,7 @@ button, select { font: inherit; }
 <main>
   <header>
     <h1>假名练习</h1>
-    <p><span class="keyboard-guide">看着假名先读一遍，再听发音核对。</span><span class="touch-guide">轻点卡片听发音，左右滑动换卡。</span></p>
+    <p><span class="keyboard-guide">用 ← / → 翻卡，按空格听发音。</span><span class="touch-guide">轻点卡片听发音，左右滑动换卡。</span></p>
   </header>
   <details class="settings">
     <summary>
@@ -377,7 +413,6 @@ button, select { font: inherit; }
   <section class="card" aria-label="练习卡">
     <div class="deck-stack">
       <button type="button" id="reveal" class="study-card" aria-keyshortcuts="Space" aria-labelledby="glyphs revealLabel" aria-describedby="counter">
-        <span class="card-top"><span id="counter"></span></span>
         <span class="glyphs" id="glyphs" aria-live="polite" aria-atomic="true">
           <span class="tile" id="hiraTile"><span class="glyph" id="hira" lang="ja"></span><span class="tile-label">平假名</span></span>
           <span class="tile" id="kataTile"><span class="glyph" id="kata" lang="ja"></span><span class="tile-label">片假名</span></span>
@@ -387,18 +422,16 @@ button, select { font: inherit; }
           <span id="romaji" class="romaji" lang="ja-Latn" hidden></span>
           <span id="note" class="note" hidden></span>
         </span>
-        <span class="card-action"><span id="revealLabel">看答案并听发音</span><kbd aria-hidden="true">空格</kbd></span>
+        <span id="revealLabel" class="sr-only">看答案并听发音</span>
+        <span class="speaker" aria-hidden="true"><span class="speaker-mark"><span class="speaker-wave"></span></span></span>
       </button>
+      <nav class="card-navigation" aria-label="翻卡">
+        <button type="button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" disabled></button>
+        <span id="counter"></span>
+        <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-label="下一张"></button>
+      </nav>
     </div>
     <p id="soundStatus" class="sound-status" role="status"></p>
-    <div class="actions">
-      <button type="button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" disabled>
-        <span>上一张</span><kbd aria-hidden="true">←</kbd>
-      </button>
-      <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-labelledby="nextLabel">
-        <span id="nextLabel">下一张</span><kbd aria-hidden="true">→</kbd>
-      </button>
-    </div>
   </section>
 </main>
 <audio id="audio" preload="none"></audio>
@@ -448,7 +481,6 @@ const reveal = document.querySelector('#reveal');
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const revealLabel = document.querySelector('#revealLabel');
-const nextLabel = document.querySelector('#nextLabel');
 const counter = document.querySelector('#counter');
 const sound = document.querySelector('#audio');
 const soundStatus = document.querySelector('#soundStatus');
@@ -557,9 +589,8 @@ function showCard() {
   romaji.hidden = true;
   note.hidden = true;
   counter.textContent = `${position + 1} / ${deck.length}`;
-  stack.dataset.layers = Math.min(2, deck.length - position - 1);
   previous.disabled = position === 0;
-  nextLabel.textContent = position + 1 === deck.length ? '开始新一轮' : '下一张';
+  next.setAttribute('aria-label', position + 1 === deck.length ? '开始新一轮' : '下一张');
 }
 
 function startRound() {
@@ -619,14 +650,40 @@ reveal.addEventListener('click', async event => {
   speechSynth.speak(message);
 });
 
-function turnCard(direction) {
+function turnCard(direction, swipeOffset = 0) {
   const destination = position + direction;
   if (destination < 0) return;
+  stack.querySelector('.outgoing-card')?.remove();
+  const animateSwipe = swipeOffset && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const outgoing = animateSwipe ? reveal.cloneNode(true) : null;
+  if (outgoing) {
+    outgoing.removeAttribute('id');
+    for (const part of outgoing.querySelectorAll('[id]')) part.removeAttribute('id');
+    outgoing.inert = true;
+    outgoing.setAttribute('aria-hidden', 'true');
+    outgoing.classList.add('outgoing-card');
+    stack.append(outgoing);
+  }
   if (destination === deck.length) {
     startRound();
   } else {
     position = destination;
     showCard();
+  }
+  if (outgoing) {
+    const travel = Math.max(reveal.offsetWidth, Math.abs(swipeOffset)) + 96;
+    const animation = outgoing.animate(
+      [
+        { transform: `translateX(${swipeOffset}px) rotate(${-direction * 5}deg)`, opacity: 1 },
+        { transform: `translateX(${-direction * travel}px) rotate(${-direction * 12}deg)`, opacity: 0 },
+      ],
+      { duration: 245, easing: 'ease-out' },
+    );
+    animation.finished.then(() => outgoing.remove(), () => outgoing.remove());
+    reveal.animate(
+      [{ transform: 'scale(.96)', opacity: .84 }, { transform: 'scale(1)', opacity: 1 }],
+      { duration: 220, easing: 'ease-out' },
+    );
   }
 }
 
@@ -645,33 +702,36 @@ function horizontalDrag(event) {
   return Math.abs(x) > Math.abs(y) * 1.3 ? x : 0;
 }
 
+function dragOffset(distance) {
+  return distance > 0 && previous.disabled ? Math.min(distance * .24, 24) : distance * .88;
+}
+
+function clearDrag() {
+  reveal.style.removeProperty('--drag');
+  reveal.style.removeProperty('--tilt');
+}
+
 reveal.addEventListener('pointermove', event => {
   if (gesture?.id !== event.pointerId) return;
-  const distance = horizontalDrag(event);
-  reveal.style.setProperty('--drag', `${Math.max(-14, Math.min(14, distance * 0.2))}px`);
+  const offset = dragOffset(horizontalDrag(event));
+  reveal.style.setProperty('--drag', `${offset}px`);
+  reveal.style.setProperty('--tilt', `${Math.max(-6, Math.min(6, offset / 28))}deg`);
 });
 
 reveal.addEventListener('pointerup', event => {
   if (gesture?.id !== event.pointerId) return;
   const distance = horizontalDrag(event);
   gesture = undefined;
-  reveal.style.removeProperty('--drag');
+  clearDrag();
   suppressTap = Math.abs(distance) > 16;
   if (Math.abs(distance) < 48 || (distance > 0 && previous.disabled)) return;
-  const direction = distance < 0 ? 1 : -1;
-  turnCard(direction);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    reveal.animate(
-      [{ transform: `translateX(${direction * 9}px)` }, { transform: 'translateX(0)' }],
-      { duration: 160, easing: 'ease-out' },
-    );
-  }
+  turnCard(distance < 0 ? 1 : -1, dragOffset(distance));
 });
 
 reveal.addEventListener('pointercancel', event => {
   if (gesture?.id !== event.pointerId) return;
   gesture = undefined;
-  reveal.style.removeProperty('--drag');
+  clearDrag();
 });
 
 scope.addEventListener('change', () => {
