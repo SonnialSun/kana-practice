@@ -47,8 +47,7 @@ main { max-width: 752px; margin: 0 auto; }
 header { margin-bottom: 24px; }
 h1 { margin: 0; font-size: 30px; font-weight: 600; line-height: 38px; letter-spacing: -.02em; }
 header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-height: 1.6; }
-.settings,
-.card {
+.settings {
   border: 1px solid var(--edge);
   background: var(--glass);
   -webkit-backdrop-filter: blur(24px);
@@ -163,34 +162,64 @@ button, select { font: inherit; }
   pointer-events: none;
 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.card { padding: clamp(16px, 4vw, 28px); border-radius: var(--radius-shell); }
-.round {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.card { margin: 24px auto 0; padding: 0; }
+.deck-stack {
+  --stack-edge: clamp(9px, 2vw, 14px);
+  position: relative;
+  isolation: isolate;
+  margin-inline-end: calc(var(--stack-edge) * 2);
+  touch-action: pan-y pinch-zoom;
+}
+.deck-stack::before, .deck-stack::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid #ffffffbd;
+  border-radius: var(--radius-shell);
+}
+.deck-stack::before {
+  inset: 18px calc(var(--stack-edge) * -2) 18px 20px;
+  background: linear-gradient(155deg, #e8eef4, #cfdae4);
+  box-shadow: 2px 6px 15px #35475920;
+}
+.deck-stack::after {
+  inset: 9px calc(var(--stack-edge) * -1) 9px 10px;
+  background: linear-gradient(155deg, #f6f8fa, #dfe6ed);
+  box-shadow: 2px 4px 13px #35475919;
+}
+.deck-stack[data-layers="1"]::before,
+.deck-stack[data-layers="0"]::before,
+.deck-stack[data-layers="0"]::after { visibility: hidden; }
+.study-card {
+  display: grid;
+  width: 100%;
+  gap: 0;
+  padding: clamp(17px, 4vw, 30px);
+  border: 1px solid #fff;
+  border-radius: var(--radius-shell);
+  background: linear-gradient(155deg, #fcfdfe, #f2f5f8 70%, #edf1f5);
+  color: var(--ink);
+  box-shadow: var(--highlight), 0 13px 30px #2637481f;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transform: translateX(var(--drag, 0px));
+}
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#counter {
   color: var(--secondary);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-#counter { white-space: nowrap; }
-progress {
-  appearance: none;
-  height: 5px;
-  min-width: 20px;
-  width: 100%;
-  border: 0;
-  border-radius: 999px;
-  overflow: hidden;
-  background: #d9dde2;
-}
-progress::-webkit-progress-bar { background: #d9dde2; }
-progress::-webkit-progress-value { background: #6f737a; border-radius: 999px; }
-progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
 .glyphs {
-  --single-glyph-size: clamp(54px, 14vw, 108px);
+  --single-glyph-size: clamp(59px, 15vw, 116px);
   display: flex;
-  gap: clamp(8px, 3vw, 16px);
-  margin: 16px 0 8px;
+  align-items: stretch;
+  gap: clamp(8px, 3.3vw, 28px);
+  margin: 18px 0 8px;
 }
 .tile {
   flex: 1;
@@ -198,12 +227,8 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
   display: grid;
   grid-template-rows: calc(var(--single-glyph-size) * 1.13) auto;
   place-items: center;
-  gap: 8px;
-  padding: clamp(14px, 3vw, 24px) 6px;
-  border: 1px solid rgba(255,255,255,.74);
-  border-radius: var(--radius-card);
-  background: linear-gradient(165deg, rgba(255,255,255,.42), rgba(255,255,255,.16) 50%, rgba(255,255,255,.32));
-  box-shadow: var(--highlight), inset 0 -1px 3px rgba(255,255,255,.6), 0 4px 12px rgba(30,34,40,.07);
+  gap: 6px;
+  padding-block: clamp(10px, 2vw, 18px);
 }
 .glyph {
   font-family: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif;
@@ -211,49 +236,72 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
   font-weight: 500;
   line-height: 1.13;
 }
-.glyphs[data-compound] .glyph { font-size: clamp(34px, 10.75vw, 93px); white-space: nowrap; }
-.glyphs[data-word] .glyph { font-size: clamp(15px, 5vw, 46px); line-height: 1.35; white-space: nowrap; }
-.glyph mark { color: var(--ink); background: #d7d9dd; border-radius: .18em; }
+.glyphs[data-compound] .glyph { font-size: clamp(33px, 10.75vw, 93px); white-space: nowrap; }
+.glyphs[data-word] .glyph { font-size: clamp(14px, 4.9vw, 46px); line-height: 1.35; white-space: nowrap; }
+.glyph mark { color: var(--ink); background: #d7dfe7; border-radius: .18em; }
 .tile-label { color: var(--secondary); font-size: 13px; }
 .answer { display: grid; align-content: center; gap: 4px; min-height: 84px; text-align: center; }
 .hint, .note, .voice-credits { color: var(--secondary); font-size: 13px; line-height: 1.6; }
 .romaji { font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
 .note, .hint, .sound-status { margin: 0; }
-.sound-status:not(:empty) { margin: 0 0 8px; color: #a33a3a; font-size: 13px; text-align: center; }
-.actions { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; }
+.sound-status:not(:empty) { margin-top: 8px; color: #a33a3a; font-size: 13px; text-align: center; }
+.card-action {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding-top: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.card-action::after,
+#previous::before, #next::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+#previous::before, #next::after { display: none; }
+#previous::before { transform: rotate(225deg); }
+.actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .actions button {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 8px;
+  gap: 7px;
   border-color: var(--line);
-  background: var(--glass);
-  padding-inline: 6px;
+  background: var(--glass-strong);
+  padding-inline: 12px;
   cursor: pointer;
 }
-.segmented button[aria-pressed="true"], .actions .primary {
+.actions button:disabled { opacity: .45; cursor: default; }
+.segmented button[aria-pressed="true"] {
   border-color: rgba(255,255,255,.08);
   background: var(--selected);
   color: var(--selected-text);
   box-shadow: var(--selected-shadow);
 }
-.actions kbd {
+.card kbd {
   padding: 1px 5px;
   border: 1px solid #89909966;
   border-radius: var(--radius-badge);
   color: var(--secondary);
   font: inherit;
   font-size: 12px;
+  font-weight: 400;
   white-space: nowrap;
 }
-.actions .primary kbd { color: #c6c9cf; border-color: #c6c9cf66; }
+.touch-guide { display: none; }
 @media (hover: hover) {
-  .actions button:not(.primary):hover,
+  .actions button:not(:disabled):hover,
   .segmented button[aria-pressed="false"]:hover { background: var(--glass-strong); box-shadow: var(--highlight); }
-  .actions .primary:hover { filter: brightness(1.18); }
+  .study-card:hover .card-action { text-decoration: underline; text-underline-offset: 3px; }
 }
-.actions button:active, .segmented button:active { box-shadow: inset 0 1px 4px rgba(0,0,0,.15); }
+.actions button:not(:disabled):active, .segmented button:active { box-shadow: inset 0 1px 4px rgba(0,0,0,.15); }
 .voice-field { width: min(230px, 100%); align-content: start; }
 .voice-field select { text-overflow: ellipsis; }
 .voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -264,20 +312,18 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
   .settings-fields { gap: 12px; }
   .settings-fields > * { width: 100%; }
   .segmented button { flex: 1; padding-inline: 4px; }
-  .actions { gap: 8px; }
-}
-@media (max-width: 420px) {
-  .actions button { min-height: 64px; }
+  .card { margin-top: 18px; }
 }
 @media (max-width: 340px) {
   .answer { min-height: 104px; }
 }
 @media (hover: none) and (pointer: coarse) {
-  .actions kbd { display: none; }
-  .actions button { min-height: 44px; }
+  .card kbd, .keyboard-guide { display: none; }
+  .touch-guide { display: inline; }
+  #previous::before, #next::after { display: block; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .settings, .card { background: #f0f2f5; }
+  .settings, .study-card { background: #f0f2f5; }
 }
 @media (forced-colors: active) {
   .segmented button[aria-pressed="true"] { border-color: Highlight; color: Highlight; }
@@ -289,7 +335,7 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
 <main>
   <header>
     <h1>假名练习</h1>
-    <p>看着假名先读一遍，再听发音核对。</p>
+    <p><span class="keyboard-guide">看着假名先读一遍，再听发音核对。</span><span class="touch-guide">轻点卡片听发音，左右滑动换卡。</span></p>
   </header>
   <details class="settings">
     <summary>
@@ -329,20 +375,25 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
     </div>
   </details>
   <section class="card" aria-label="练习卡">
-    <div class="round"><span id="counter"></span><progress id="progress" aria-label="本轮抽卡进度"></progress></div>
-    <div class="glyphs" aria-live="polite" aria-atomic="true">
-      <div class="tile" id="hiraTile"><span class="glyph" id="hira" lang="ja"></span><span class="tile-label">平假名</span></div>
-      <div class="tile kata" id="kataTile"><span class="glyph" id="kata" lang="ja"></span><span class="tile-label">片假名</span></div>
-    </div>
-    <div class="answer" aria-live="polite" aria-atomic="true">
-      <p id="hint" class="hint">这组假名怎么读？</p>
-      <span id="romaji" class="romaji" lang="ja-Latn" hidden></span>
-      <p id="note" class="note" hidden></p>
+    <div class="deck-stack">
+      <button type="button" id="reveal" class="study-card" aria-keyshortcuts="Space" aria-labelledby="glyphs revealLabel" aria-describedby="counter">
+        <span class="card-top"><span id="counter"></span></span>
+        <span class="glyphs" id="glyphs" aria-live="polite" aria-atomic="true">
+          <span class="tile" id="hiraTile"><span class="glyph" id="hira" lang="ja"></span><span class="tile-label">平假名</span></span>
+          <span class="tile" id="kataTile"><span class="glyph" id="kata" lang="ja"></span><span class="tile-label">片假名</span></span>
+        </span>
+        <span class="answer" aria-live="polite" aria-atomic="true">
+          <span id="hint" class="hint">这组假名怎么读？</span>
+          <span id="romaji" class="romaji" lang="ja-Latn" hidden></span>
+          <span id="note" class="note" hidden></span>
+        </span>
+        <span class="card-action"><span id="revealLabel">看答案并听发音</span><kbd aria-hidden="true">空格</kbd></span>
+      </button>
     </div>
     <p id="soundStatus" class="sound-status" role="status"></p>
     <div class="actions">
-      <button type="button" id="reveal" class="primary" aria-keyshortcuts="Space" aria-labelledby="revealLabel">
-        <span id="revealLabel">看答案并听发音</span><kbd aria-hidden="true">空格</kbd>
+      <button type="button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" disabled>
+        <span>上一张</span><kbd aria-hidden="true">←</kbd>
       </button>
       <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-labelledby="nextLabel">
         <span id="nextLabel">下一张</span><kbd aria-hidden="true">→</kbd>
@@ -392,12 +443,13 @@ const kata = document.querySelector('#kata');
 const hint = document.querySelector('#hint');
 const romaji = document.querySelector('#romaji');
 const note = document.querySelector('#note');
+const stack = document.querySelector('.deck-stack');
 const reveal = document.querySelector('#reveal');
+const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const revealLabel = document.querySelector('#revealLabel');
 const nextLabel = document.querySelector('#nextLabel');
 const counter = document.querySelector('#counter');
-const progress = document.querySelector('#progress');
 const sound = document.querySelector('#audio');
 const soundStatus = document.querySelector('#soundStatus');
 const voiceSelect = document.querySelector('#voice');
@@ -462,6 +514,8 @@ let card;
 let deck;
 let position;
 let playRequest = 0;
+let gesture;
+let suppressTap = false;
 
 function updatePrompt() {
   if (card.word) {
@@ -503,8 +557,8 @@ function showCard() {
   romaji.hidden = true;
   note.hidden = true;
   counter.textContent = `${position + 1} / ${deck.length}`;
-  progress.max = deck.length;
-  progress.value = position + 1;
+  stack.dataset.layers = Math.min(2, deck.length - position - 1);
+  previous.disabled = position === 0;
   nextLabel.textContent = position + 1 === deck.length ? '开始新一轮' : '下一张';
 }
 
@@ -523,7 +577,11 @@ function startRound() {
   showCard();
 }
 
-reveal.addEventListener('click', async () => {
+reveal.addEventListener('click', async event => {
+  if (suppressTap && (event.detail > 0 || event.pointerType === 'touch')) {
+    suppressTap = false;
+    return;
+  }
   const request = ++playRequest;
   stopPronunciation();
   const reading = card.romaji;
@@ -561,13 +619,59 @@ reveal.addEventListener('click', async () => {
   speechSynth.speak(message);
 });
 
-next.addEventListener('click', () => {
-  if (position + 1 === deck.length) {
+function turnCard(direction) {
+  const destination = position + direction;
+  if (destination < 0) return;
+  if (destination === deck.length) {
     startRound();
   } else {
-    position += 1;
+    position = destination;
     showCard();
   }
+}
+
+previous.addEventListener('click', () => turnCard(-1));
+next.addEventListener('click', () => turnCard(1));
+
+reveal.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.pointerType !== 'touch') return;
+  suppressTap = false;
+  gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+});
+
+function horizontalDrag(event) {
+  const x = event.clientX - gesture.x;
+  const y = event.clientY - gesture.y;
+  return Math.abs(x) > Math.abs(y) * 1.3 ? x : 0;
+}
+
+reveal.addEventListener('pointermove', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const distance = horizontalDrag(event);
+  reveal.style.setProperty('--drag', `${Math.max(-14, Math.min(14, distance * 0.2))}px`);
+});
+
+reveal.addEventListener('pointerup', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const distance = horizontalDrag(event);
+  gesture = undefined;
+  reveal.style.removeProperty('--drag');
+  suppressTap = Math.abs(distance) > 16;
+  if (Math.abs(distance) < 48 || (distance > 0 && previous.disabled)) return;
+  const direction = distance < 0 ? 1 : -1;
+  turnCard(direction);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reveal.animate(
+      [{ transform: `translateX(${direction * 9}px)` }, { transform: 'translateX(0)' }],
+      { duration: 160, easing: 'ease-out' },
+    );
+  }
+});
+
+reveal.addEventListener('pointercancel', event => {
+  if (gesture?.id !== event.pointerId) return;
+  gesture = undefined;
+  reveal.style.removeProperty('--drag');
 });
 
 scope.addEventListener('change', () => {
@@ -593,7 +697,7 @@ document.addEventListener('keydown', event => {
   const target = event.target;
   if (!(target instanceof Element) || target.isContentEditable || target.closest('input, select, textarea')) return;
   if (event.key === ' ' && (target.closest('summary, a[href]') || (navigatingWithTab && target.closest('button')))) return;
-  const action = event.key === ' ' ? reveal : event.key === 'ArrowRight' ? next : null;
+  const action = event.key === ' ' ? reveal : event.key === 'ArrowRight' ? next : event.key === 'ArrowLeft' ? previous : null;
   if (!action) return;
   event.preventDefault();
   if (!event.repeat) action.click();
