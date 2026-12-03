@@ -402,8 +402,8 @@ button, select { font: inherit; }
         <label for="scope">练习范围</label>
         <div class="scope-control">
           <select id="scope">
-            <option value="all">基本假名</option>
             <option value="mixed">全部随机</option>
+            <option value="all" selected>基本假名</option>
           </select>
         </div>
       </div>
@@ -545,8 +545,7 @@ async function playRecording(request, clipKey) {
   }
 }
 
-const mixedOption = scope.querySelector('[value="mixed"]');
-for (const [key, group] of Object.entries(advanced)) scope.add(new Option(group.label, key), mixedOption);
+for (const [key, group] of Object.entries(advanced)) scope.add(new Option(group.label, key));
 
 let card;
 let deck;
