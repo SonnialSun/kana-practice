@@ -9,6 +9,7 @@
 /* Material, typography, and radius values adapted from the archive's Soft Diffused Glass theme. */
 :root {
   color-scheme: light;
+  overscroll-behavior: none;
   --field: #eceef1;
   --ink: #17181a;
   --secondary: #5e6269;
@@ -35,17 +36,25 @@
 [hidden] { display: none !important; }
 ::selection { background: #d7d9dd; color: #202226; }
 body {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   margin: 0;
-  overflow-x: clip;
-  padding: clamp(24px, 8vh, 72px) clamp(14px, 5vw, 44px);
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding: clamp(14px, 5dvh, 52px) clamp(14px, 5vw, 44px) clamp(8px, 2dvh, 20px);
   background:
     radial-gradient(ellipse at 25% 0%, #f9fafc 0%, #f9fafc00 56%),
     radial-gradient(ellipse at 100% 85%, #dce0e6 0%, #dce0e600 57%),
     var(--field);
 }
-main { max-width: 752px; margin: 0 auto; }
-header { margin-bottom: 24px; }
+main {
+  display: flex;
+  flex-direction: column;
+  max-width: 752px;
+  height: 100%;
+  margin: 0 auto;
+}
+header { flex: none; margin-bottom: 20px; }
 h1 { margin: 0; font-size: 30px; font-weight: 600; line-height: 38px; letter-spacing: -.02em; }
 header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-height: 1.6; }
 .settings {
@@ -56,11 +65,16 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
   box-shadow: var(--highlight), var(--shadow);
 }
 .settings {
+  position: relative;
+  z-index: 5;
+  flex: none;
   padding: 10px 20px;
-  margin-bottom: 20px;
   border-radius: var(--radius-panel);
+  -webkit-tap-highlight-color: transparent;
 }
+.settings[open] { border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
 .settings > summary {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
@@ -69,9 +83,8 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
   cursor: pointer;
 }
 .settings > summary::-webkit-details-marker { display: none; }
-.settings-title { padding-block: 11px; font-size: 14px; font-weight: 600; }
+.settings-title { position: absolute; padding-block: 11px; font-size: 14px; font-weight: 600; }
 .settings:not([open]) .settings-title {
-  position: absolute;
   width: 1px;
   height: 1px;
   padding: 0;
@@ -79,7 +92,7 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.settings[open] .settings-values { display: none; }
+.settings[open] .settings-values { visibility: hidden; }
 .settings-values {
   display: flex;
   flex-wrap: wrap;
@@ -118,12 +131,23 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 .settings[open] .settings-toggle::after { transform: translateY(2px) rotate(225deg); }
 .settings > summary:hover .settings-toggle { color: var(--ink); }
 .settings-fields {
+  position: absolute;
+  inset-inline: -1px;
+  top: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: start;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0 6px;
+  max-height: min(360px, 52dvh);
+  padding: 12px 20px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--edge);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  background: #f0f2f5;
+  box-shadow: var(--shadow);
 }
 .field { display: grid; gap: 8px; margin: 0; min-width: 0; padding: 0; border: 0; }
 .field label, legend { padding: 0; color: var(--secondary); font-size: 13px; line-height: 1.6; }
@@ -164,20 +188,26 @@ button, select { font: inherit; }
 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
   position: relative;
   left: 50%;
   width: min(900px, calc(100vw - 24px));
-  margin: 24px 0 0;
+  margin: 20px 0 0;
   transform: translateX(-50%);
 }
 .deck-stack {
   --stack-edge: clamp(6px, 1.6vw, 11px);
-  --card-bottom: clamp(18px, 4vh, 30px);
-  --speaker-size: 50px;
+  container-type: size;
+  flex: 1 1 0;
+  min-height: 0;
   position: relative;
   isolation: isolate;
   margin-inline: calc(var(--stack-edge) * 2);
-  touch-action: pan-y pinch-zoom;
+  touch-action: none;
+  touch-action: pinch-zoom;
 }
 .deck-stack::before, .deck-stack::after {
   content: "";
@@ -198,11 +228,13 @@ button, select { font: inherit; }
   box-shadow: 0 4px 13px #35475919;
 }
 .study-card {
+  --card-padding: clamp(7px, 5cqh, 30px);
+  --speaker-size: clamp(34px, 12cqh, 50px);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   width: 100%;
-  min-height: clamp(350px, 59svh, 560px);
-  padding: clamp(20px, 4vh, 36px) clamp(15px, 4vw, 32px) var(--card-bottom);
+  height: 100%;
+  padding: var(--card-padding) clamp(15px, 4vw, 32px);
   border: 1px solid #fff;
   border-radius: var(--radius-shell);
   background: linear-gradient(155deg, #fcfdfe, #f2f5f8 70%, #edf1f5);
@@ -225,7 +257,9 @@ button, select { font: inherit; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 8px;
+  flex: none;
+  margin-top: 6px;
+  -webkit-tap-highlight-color: transparent;
 }
 .card-navigation button {
   display: grid;
@@ -258,15 +292,15 @@ button, select { font: inherit; }
   white-space: nowrap;
 }
 .glyphs {
-  --primary-glyph-size: clamp(82px, 20vw, 156px);
-  --secondary-glyph-size: clamp(28px, 6vw, 42px);
-  --glyph-gap: clamp(5px, 1.4vw, 12px);
+  --primary-glyph-size: min(clamp(96px, 25vw, 194px), 31cqh);
+  --secondary-glyph-size: min(clamp(31px, 7vw, 48px), 10cqh);
+  --glyph-gap: clamp(3px, 2cqh, 12px);
   display: grid;
   align-content: center;
   min-height: calc(var(--primary-glyph-size) * 1.13 + var(--secondary-glyph-size) * 1.3 + var(--glyph-gap));
   gap: var(--glyph-gap);
   align-self: center;
-  margin: 0 0 8px;
+  margin: 0;
 }
 .tile {
   min-width: 0;
@@ -283,14 +317,14 @@ button, select { font: inherit; }
   line-height: 1.13;
   white-space: nowrap;
 }
-.glyphs[data-compound] .glyph { font-size: clamp(52px, 15vw, 126px); }
-.glyphs[data-word] .glyph { font-size: clamp(33px, 11.5vw, 68px); line-height: 1.26; }
+.glyphs[data-compound] .glyph { font-size: min(clamp(66px, 17vw, 152px), var(--primary-glyph-size)); }
+.glyphs[data-word] .glyph { font-size: min(clamp(36px, 13.5vw, 82px), var(--primary-glyph-size)); line-height: 1.26; }
 .glyphs .tile + .tile .glyph { font-size: var(--secondary-glyph-size); }
-.glyphs[data-word] .tile + .tile .glyph { font-size: clamp(19px, 4.3vw, 29px); }
+.glyphs[data-word] .tile + .tile .glyph { font-size: min(clamp(20px, 4.8vw, 33px), var(--secondary-glyph-size)); }
 .glyph mark { color: var(--ink); background: #d7dfe7; border-radius: .18em; }
-.answer { display: grid; align-content: center; gap: 4px; min-height: 84px; text-align: center; }
+.answer { display: grid; align-content: center; gap: 4px; min-height: clamp(34px, 18cqh, 84px); text-align: center; }
 .hint, .note, .voice-credits { color: var(--secondary); font-size: 13px; line-height: 1.6; }
-.romaji { font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+.romaji { font-size: clamp(19px, 8cqh, 32px); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
 .note, .hint, .sound-status { margin: 0; }
 .sound-status:not(:empty) { margin-top: 8px; color: #a33a3a; font-size: 13px; text-align: center; }
 .sr-only {
@@ -350,14 +384,26 @@ button, select { font: inherit; }
 .voice-credits a { color: inherit; }
 @media (max-width: 500px) {
   header { margin-bottom: 16px; }
-  .settings { padding: 8px 12px; margin-bottom: 16px; }
-  .settings-fields { gap: 12px; }
+  .settings { padding: 8px 12px; }
+  .settings-fields { gap: 12px; padding-inline: 12px; }
   .settings-fields > * { width: 100%; }
   .segmented button { flex: 1; padding-inline: 4px; }
-  .card { width: calc(100vw - 12px); margin-top: 18px; }
+  .card { width: calc(100vw - 12px); margin-top: 16px; }
 }
-@media (max-width: 340px) {
-  .answer { min-height: 104px; }
+@media (max-height: 480px) {
+  body { padding-block: 8px; }
+  header { margin-bottom: 8px; }
+  h1 { font-size: 24px; line-height: 30px; }
+  .settings { padding-block: 4px; }
+  .card { margin-top: 8px; }
+  .card-navigation { margin-top: 2px; }
+  .note, .hint { font-size: 12px; }
+}
+@container (height < 270px) {
+  .glyphs {
+    --primary-glyph-size: 26cqh;
+    --secondary-glyph-size: 8cqh;
+  }
 }
 @media (hover: none) and (pointer: coarse) {
   .keyboard-guide { display: none; }
@@ -473,6 +519,7 @@ const decks = new Map([
   ...Object.entries(advanced).map(([key, group]) => [key, group.cards]),
 ]);
 const scope = document.querySelector('#scope');
+const settings = document.querySelector('.settings');
 const focusButtons = document.querySelectorAll('[data-focus]');
 const glyphs = document.querySelector('.glyphs');
 const hira = document.querySelector('#hira');
@@ -502,6 +549,12 @@ function updateSettingsSummary() {
   document.querySelector('#currentScope').textContent = scope.selectedOptions[0].textContent;
   document.querySelector('#currentVoice').textContent = voiceSelect.selectedOptions[0].textContent;
   voiceCredit.hidden = voiceSelect.value !== '';
+}
+
+function closeSettings() {
+  const restoreFocus = settings.querySelector('.settings-fields').contains(document.activeElement);
+  settings.open = false;
+  if (restoreFocus) settings.querySelector('summary').focus({ preventScroll: true });
 }
 
 function refreshVoices() {
@@ -644,12 +697,17 @@ reveal.addEventListener('click', async event => {
   speechSynth.speak(message);
 });
 
+function stopTurnAnimation() {
+  stack.querySelector('.outgoing-card')?.remove();
+  for (const animation of reveal.getAnimations?.() ?? []) animation.cancel();
+}
+
 function turnCard(direction, swipeOffset = 0) {
   const destination = position + direction;
   if (destination < 0) return;
-  stack.querySelector('.outgoing-card')?.remove();
-  const animateSwipe = swipeOffset && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const outgoing = animateSwipe ? reveal.cloneNode(true) : null;
+  stopTurnAnimation();
+  const animateTurn = typeof reveal.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const outgoing = animateTurn ? reveal.cloneNode(true) : null;
   if (outgoing) {
     outgoing.removeAttribute('id');
     for (const part of outgoing.querySelectorAll('[id]')) part.removeAttribute('id');
@@ -668,7 +726,7 @@ function turnCard(direction, swipeOffset = 0) {
     const travel = Math.max(reveal.offsetWidth, Math.abs(swipeOffset)) + 96;
     const animation = outgoing.animate(
       [
-        { transform: `translateX(${swipeOffset}px) rotate(${-direction * 5}deg)`, opacity: 1 },
+        { transform: `translateX(${swipeOffset}px) rotate(${dragTilt(swipeOffset)}deg)`, opacity: 1 },
         { transform: `translateX(${-direction * travel}px) rotate(${-direction * 12}deg)`, opacity: 0 },
       ],
       { duration: 245, easing: 'ease-out' },
@@ -700,6 +758,10 @@ function dragOffset(distance) {
   return distance > 0 && previous.disabled ? Math.min(distance * .24, 24) : distance * .88;
 }
 
+function dragTilt(offset) {
+  return Math.max(-6, Math.min(6, offset / 28));
+}
+
 function clearDrag() {
   reveal.style.removeProperty('--drag');
   reveal.style.removeProperty('--tilt');
@@ -709,15 +771,15 @@ reveal.addEventListener('pointermove', event => {
   if (gesture?.id !== event.pointerId) return;
   const offset = dragOffset(horizontalDrag(event));
   reveal.style.setProperty('--drag', `${offset}px`);
-  reveal.style.setProperty('--tilt', `${Math.max(-6, Math.min(6, offset / 28))}deg`);
+  reveal.style.setProperty('--tilt', `${dragTilt(offset)}deg`);
 });
 
 reveal.addEventListener('pointerup', event => {
   if (gesture?.id !== event.pointerId) return;
   const distance = horizontalDrag(event);
+  suppressTap = Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 16;
   gesture = undefined;
   clearDrag();
-  suppressTap = Math.abs(distance) > 16;
   if (Math.abs(distance) < 48 || (distance > 0 && previous.disabled)) return;
   turnCard(distance < 0 ? 1 : -1, dragOffset(distance));
 });
@@ -730,7 +792,9 @@ reveal.addEventListener('pointercancel', event => {
 
 scope.addEventListener('change', () => {
   updateSettingsSummary();
+  stopTurnAnimation();
   startRound();
+  closeSettings();
 });
 voiceSelect.addEventListener('change', () => {
   preferredVoice = voiceSelect.value;
@@ -738,6 +802,7 @@ voiceSelect.addEventListener('change', () => {
   playRequest += 1;
   stopPronunciation();
   soundStatus.textContent = '';
+  closeSettings();
 });
 speechSynth?.addEventListener('voiceschanged', refreshVoices);
 refreshVoices();
@@ -763,6 +828,7 @@ for (const button of focusButtons) {
     const tile = tiles[button.dataset.focus];
     if (glyphs.firstElementChild !== tile) glyphs.prepend(tile);
     updateSettingsSummary();
+    closeSettings();
   });
 }
 
