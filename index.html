@@ -221,15 +221,11 @@ button, select { font: inherit; }
   pointer-events: none;
 }
 .card-navigation {
-  position: absolute;
-  z-index: 3;
-  inset-block-end: calc(var(--card-bottom) + 1px);
-  inset-inline: clamp(12px, 4vw, 32px);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: var(--speaker-size);
-  pointer-events: none;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 .card-navigation button {
   display: grid;
@@ -242,7 +238,6 @@ button, select { font: inherit; }
   background: transparent;
   color: var(--secondary);
   cursor: pointer;
-  pointer-events: auto;
 }
 .card-navigation button:disabled { opacity: .34; cursor: default; }
 .card-navigation button::after {
@@ -255,7 +250,7 @@ button, select { font: inherit; }
 }
 #previous::after { transform: rotate(225deg); }
 #counter {
-  margin: 12px 0 0;
+  min-width: 64px;
   color: var(--secondary);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -263,32 +258,36 @@ button, select { font: inherit; }
   white-space: nowrap;
 }
 .glyphs {
-  --single-glyph-size: clamp(72px, 19vw, 144px);
-  display: flex;
-  align-items: stretch;
-  gap: clamp(8px, 3.3vw, 28px);
+  --primary-glyph-size: clamp(82px, 20vw, 156px);
+  --secondary-glyph-size: clamp(28px, 6vw, 42px);
+  --glyph-gap: clamp(5px, 1.4vw, 12px);
+  display: grid;
+  align-content: center;
+  min-height: calc(var(--primary-glyph-size) * 1.13 + var(--secondary-glyph-size) * 1.3 + var(--glyph-gap));
+  gap: var(--glyph-gap);
   align-self: center;
   margin: 0 0 8px;
 }
 .tile {
-  flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-rows: calc(var(--single-glyph-size) * 1.13) auto;
   place-items: center;
-  gap: 6px;
-  padding-block: clamp(10px, 2vw, 18px);
+}
+.tile + .tile {
+  color: var(--secondary);
 }
 .glyph {
   font-family: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif;
-  font-size: var(--single-glyph-size);
+  font-size: var(--primary-glyph-size);
   font-weight: 500;
   line-height: 1.13;
+  white-space: nowrap;
 }
-.glyphs[data-compound] .glyph { font-size: clamp(39px, 12.25vw, 112px); white-space: nowrap; }
-.glyphs[data-word] .glyph { font-size: clamp(16px, 6.1vw, 58px); line-height: 1.35; white-space: nowrap; }
+.glyphs[data-compound] .glyph { font-size: clamp(52px, 15vw, 126px); }
+.glyphs[data-word] .glyph { font-size: clamp(33px, 11.5vw, 68px); line-height: 1.26; }
+.glyphs .tile + .tile .glyph { font-size: var(--secondary-glyph-size); }
+.glyphs[data-word] .tile + .tile .glyph { font-size: clamp(19px, 4.3vw, 29px); }
 .glyph mark { color: var(--ink); background: #d7dfe7; border-radius: .18em; }
-.tile-label { color: var(--secondary); font-size: 13px; }
 .answer { display: grid; align-content: center; gap: 4px; min-height: 84px; text-align: center; }
 .hint, .note, .voice-credits { color: var(--secondary); font-size: 13px; line-height: 1.6; }
 .romaji { font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
@@ -383,7 +382,7 @@ button, select { font: inherit; }
     <summary>
       <span class="settings-title">练习设置</span>
       <span class="settings-values">
-        <span><span class="setting-name">显示方式</span><span class="setting-value" id="currentMode">平假名与片假名</span></span>
+        <span><span class="setting-name">练习重点</span><span class="setting-value" id="currentFocus">平假名</span></span>
         <span><span class="setting-name">练习范围</span><span class="setting-value" id="currentScope">基本假名</span></span>
         <span><span class="setting-name">发音语音</span><span class="setting-value" id="currentVoice">内置日语语音</span></span>
       </span>
@@ -391,11 +390,10 @@ button, select { font: inherit; }
     </summary>
     <div class="settings-fields">
       <fieldset class="field">
-        <legend>显示方式</legend>
+        <legend>练习重点</legend>
         <div class="segmented">
-          <button type="button" data-mode="both" aria-pressed="true">对照</button>
-          <button type="button" data-mode="hira" aria-pressed="false">平假名</button>
-          <button type="button" data-mode="kata" aria-pressed="false">片假名</button>
+          <button type="button" data-focus="hira" aria-pressed="true">平假名</button>
+          <button type="button" data-focus="kata" aria-pressed="false">片假名</button>
         </div>
       </fieldset>
       <div class="field">
@@ -420,24 +418,24 @@ button, select { font: inherit; }
     <div class="deck-stack">
       <button type="button" id="reveal" class="study-card" aria-keyshortcuts="Space" aria-labelledby="glyphs revealLabel" aria-describedby="counter">
         <span class="glyphs" id="glyphs" aria-live="polite" aria-atomic="true">
-          <span class="tile" id="hiraTile"><span class="glyph" id="hira" lang="ja"></span><span class="tile-label">平假名</span></span>
-          <span class="tile" id="kataTile"><span class="glyph" id="kata" lang="ja"></span><span class="tile-label">片假名</span></span>
+          <span class="tile" id="hiraTile"><span class="sr-only">平假名</span><span class="glyph" id="hira" lang="ja"></span></span>
+          <span class="tile" id="kataTile"><span class="sr-only">片假名</span><span class="glyph" id="kata" lang="ja"></span></span>
         </span>
         <span class="answer" aria-live="polite" aria-atomic="true">
-          <span id="hint" class="hint">这组假名怎么读？</span>
+          <span id="hint" class="hint">这个假名怎么读？</span>
           <span id="romaji" class="romaji" lang="ja-Latn" hidden></span>
           <span id="note" class="note" hidden></span>
         </span>
         <span id="revealLabel" class="sr-only">看答案并听发音</span>
         <span class="speaker" aria-hidden="true"><span class="speaker-mark"><span class="speaker-wave"></span></span></span>
       </button>
-      <nav class="card-navigation" aria-label="翻卡">
-        <button type="button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" disabled></button>
-        <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-label="下一张"></button>
-      </nav>
     </div>
     <p id="soundStatus" class="sound-status" role="status"></p>
-    <p id="counter"></p>
+    <nav class="card-navigation" aria-label="翻卡">
+      <button type="button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" disabled></button>
+      <span id="counter"></span>
+      <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-label="下一张"></button>
+    </nav>
   </section>
 </main>
 <audio id="audio" preload="none"></audio>
@@ -475,10 +473,11 @@ const decks = new Map([
   ...Object.entries(advanced).map(([key, group]) => [key, group.cards]),
 ]);
 const scope = document.querySelector('#scope');
-const modes = document.querySelectorAll('[data-mode]');
+const focusButtons = document.querySelectorAll('[data-focus]');
 const glyphs = document.querySelector('.glyphs');
 const hira = document.querySelector('#hira');
 const kata = document.querySelector('#kata');
+const tiles = { hira: document.querySelector('#hiraTile'), kata: document.querySelector('#kataTile') };
 const hint = document.querySelector('#hint');
 const romaji = document.querySelector('#romaji');
 const note = document.querySelector('#note');
@@ -498,8 +497,8 @@ let preferredVoice = null;
 let utterance;
 
 function updateSettingsSummary() {
-  const mode = document.querySelector('[data-mode][aria-pressed=true]');
-  document.querySelector('#currentMode').textContent = mode.dataset.mode === 'both' ? '平假名与片假名' : mode.textContent;
+  const focus = document.querySelector('[data-focus][aria-pressed=true]');
+  document.querySelector('#currentFocus').textContent = focus.textContent;
   document.querySelector('#currentScope').textContent = scope.selectedOptions[0].textContent;
   document.querySelector('#currentVoice').textContent = voiceSelect.selectedOptions[0].textContent;
   voiceCredit.hidden = voiceSelect.value !== '';
@@ -554,16 +553,6 @@ let playRequest = 0;
 let gesture;
 let suppressTap = false;
 
-function updatePrompt() {
-  if (card.word) {
-    hint.textContent = '这个词怎么读？';
-    return;
-  }
-  hint.textContent = document.querySelector('[data-mode=both]').getAttribute('aria-pressed') === 'true'
-    ? '这组假名怎么读？'
-    : '这个假名怎么读？';
-}
-
 function showGlyph(element, text, marks) {
   if (!marks) {
     element.textContent = text;
@@ -589,7 +578,7 @@ function showCard() {
   showGlyph(hira, card.hira, card.marks);
   showGlyph(kata, card.kata, card.marks);
   revealLabel.textContent = '看答案并听发音';
-  updatePrompt();
+  hint.textContent = card.word ? '这个词怎么读？' : '这个假名怎么读？';
   hint.hidden = false;
   romaji.hidden = true;
   note.hidden = true;
@@ -768,13 +757,12 @@ document.addEventListener('keydown', event => {
   if (!event.repeat) action.click();
 });
 
-for (const button of modes) {
+for (const button of focusButtons) {
   button.addEventListener('click', () => {
-    for (const choice of modes) choice.setAttribute('aria-pressed', String(choice === button));
+    for (const choice of focusButtons) choice.setAttribute('aria-pressed', String(choice === button));
+    const tile = tiles[button.dataset.focus];
+    if (glyphs.firstElementChild !== tile) glyphs.prepend(tile);
     updateSettingsSummary();
-    document.querySelector('#hiraTile').hidden = button.dataset.mode === 'kata';
-    document.querySelector('#kataTile').hidden = button.dataset.mode === 'hira';
-    updatePrompt();
   });
 }
 
