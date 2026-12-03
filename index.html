@@ -172,6 +172,8 @@ button, select { font: inherit; }
 }
 .deck-stack {
   --stack-edge: clamp(6px, 1.6vw, 11px);
+  --card-bottom: clamp(18px, 4vh, 30px);
+  --speaker-size: 50px;
   position: relative;
   isolation: isolate;
   margin-inline: calc(var(--stack-edge) * 2);
@@ -200,7 +202,7 @@ button, select { font: inherit; }
   grid-template-rows: minmax(0, 1fr) auto auto;
   width: 100%;
   min-height: clamp(350px, 59svh, 560px);
-  padding: clamp(54px, 8vh, 72px) clamp(15px, 4vw, 32px) clamp(18px, 4vh, 30px);
+  padding: clamp(20px, 4vh, 36px) clamp(15px, 4vw, 32px) var(--card-bottom);
   border: 1px solid #fff;
   border-radius: var(--radius-shell);
   background: linear-gradient(155deg, #fcfdfe, #f2f5f8 70%, #edf1f5);
@@ -221,10 +223,12 @@ button, select { font: inherit; }
 .card-navigation {
   position: absolute;
   z-index: 3;
-  inset-block-start: 10px;
-  inset-inline-start: 10px;
+  inset-block-end: calc(var(--card-bottom) + 1px);
+  inset-inline: clamp(12px, 4vw, 32px);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  height: var(--speaker-size);
   pointer-events: none;
 }
 .card-navigation button {
@@ -251,13 +255,15 @@ button, select { font: inherit; }
 }
 #previous::after { transform: rotate(225deg); }
 #counter {
+  margin: 12px 0 0;
   color: var(--secondary);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  text-align: center;
   white-space: nowrap;
 }
 .glyphs {
-  --single-glyph-size: clamp(59px, 15vw, 116px);
+  --single-glyph-size: clamp(72px, 19vw, 144px);
   display: flex;
   align-items: stretch;
   gap: clamp(8px, 3.3vw, 28px);
@@ -279,8 +285,8 @@ button, select { font: inherit; }
   font-weight: 500;
   line-height: 1.13;
 }
-.glyphs[data-compound] .glyph { font-size: clamp(33px, 10.75vw, 93px); white-space: nowrap; }
-.glyphs[data-word] .glyph { font-size: clamp(15px, 5.75vw, 52px); line-height: 1.35; white-space: nowrap; }
+.glyphs[data-compound] .glyph { font-size: clamp(39px, 12.25vw, 112px); white-space: nowrap; }
+.glyphs[data-word] .glyph { font-size: clamp(16px, 6.1vw, 58px); line-height: 1.35; white-space: nowrap; }
 .glyph mark { color: var(--ink); background: #d7dfe7; border-radius: .18em; }
 .tile-label { color: var(--secondary); font-size: 13px; }
 .answer { display: grid; align-content: center; gap: 4px; min-height: 84px; text-align: center; }
@@ -300,8 +306,8 @@ button, select { font: inherit; }
 .speaker {
   justify-self: center;
   display: grid;
-  width: 50px;
-  height: 50px;
+  width: var(--speaker-size);
+  height: var(--speaker-size);
   place-items: center;
   border: 1px solid #fffd;
   border-radius: 50%;
@@ -334,7 +340,7 @@ button, select { font: inherit; }
 }
 .touch-guide { display: none; }
 @media (hover: hover) {
-  .card-navigation button:not(:disabled):hover,
+  .card-navigation button:not(:disabled):hover { color: var(--ink); }
   .segmented button[aria-pressed="false"]:hover { background: var(--glass-strong); box-shadow: var(--highlight); }
   .study-card:hover .speaker { background: #fff; color: var(--ink); }
 }
@@ -427,11 +433,11 @@ button, select { font: inherit; }
       </button>
       <nav class="card-navigation" aria-label="翻卡">
         <button type="button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" disabled></button>
-        <span id="counter"></span>
         <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-label="下一张"></button>
       </nav>
     </div>
     <p id="soundStatus" class="sound-status" role="status"></p>
+    <p id="counter"></p>
   </section>
 </main>
 <audio id="audio" preload="none"></audio>
