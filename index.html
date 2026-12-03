@@ -69,52 +69,58 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
   cursor: pointer;
 }
 .settings > summary::-webkit-details-marker { display: none; }
-.settings-title { display: none; padding-block: 9px; font-size: 14px; font-weight: 600; }
-.settings[open] .settings-title { display: block; }
-.settings[open] .settings-values, .settings[open] .expand-settings { display: none; }
-.settings:not([open]) .collapse-settings { display: none; }
+.settings-title { padding-block: 11px; font-size: 14px; font-weight: 600; }
+.settings:not([open]) .settings-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.settings[open] .settings-values { display: none; }
 .settings-values {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px 20px;
   padding-block: 4px;
 }
-.settings-values span {
+.settings-values > span {
+  display: grid;
+  gap: 2px;
   max-width: 100%;
-  padding: 4px 8px;
+}
+.setting-name { color: var(--secondary); font-size: 12px; line-height: 1.4; }
+.setting-value {
   overflow: hidden;
-  border-radius: var(--radius-badge);
-  background: var(--glass-strong);
-  color: var(--secondary);
   font-size: 13px;
+  font-weight: 550;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .settings-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 6px 9px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--glass-strong);
-  font-size: 13px;
-  white-space: nowrap;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--secondary);
 }
 .settings-toggle::after {
   content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
 }
 .settings[open] .settings-toggle::after { transform: translateY(2px) rotate(225deg); }
+.settings > summary:hover .settings-toggle { color: var(--ink); }
 .settings-fields {
   display: flex;
   flex-wrap: wrap;
+  align-items: start;
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0 6px;
@@ -248,20 +254,15 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
   .actions .primary:hover { filter: brightness(1.18); }
 }
 .actions button:active, .segmented button:active { box-shadow: inset 0 1px 4px rgba(0,0,0,.15); }
-.voice-field select {
-  max-width: min(270px, 73vw);
-  text-overflow: ellipsis;
-}
-.voice-credits { margin: 6px 0; }
-.voice-credits summary { width: fit-content; cursor: pointer; }
-.voice-credits > div { margin-top: 4px; overflow-wrap: anywhere; }
+.voice-field { width: min(230px, 100%); align-content: start; }
+.voice-field select { text-overflow: ellipsis; }
+.voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 .voice-credits a { color: inherit; }
 @media (max-width: 500px) {
   header { margin-bottom: 16px; }
   .settings { padding: 8px 12px; margin-bottom: 16px; }
   .settings-fields { gap: 12px; }
   .settings-fields > * { width: 100%; }
-  .voice-field select { max-width: 100%; }
   .segmented button { flex: 1; padding-inline: 4px; }
   .actions { gap: 8px; }
 }
@@ -292,16 +293,13 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
   </header>
   <details class="settings">
     <summary>
-      <span class="settings-values">
-        <span id="currentMode">对照</span>
-        <span id="currentScope">基本假名</span>
-        <span id="currentVoice">内置日语语音</span>
-      </span>
       <span class="settings-title">练习设置</span>
-      <span class="settings-toggle">
-        <span class="expand-settings">展开</span>
-        <span class="collapse-settings">收起</span>
+      <span class="settings-values">
+        <span><span class="setting-name">显示方式</span><span class="setting-value" id="currentMode">平假名与片假名</span></span>
+        <span><span class="setting-name">练习范围</span><span class="setting-value" id="currentScope">基本假名</span></span>
+        <span><span class="setting-name">发音语音</span><span class="setting-value" id="currentVoice">内置日语语音</span></span>
       </span>
+      <span class="settings-toggle" aria-hidden="true"></span>
     </summary>
     <div class="settings-fields">
       <fieldset class="field">
@@ -326,12 +324,9 @@ progress::-moz-progress-bar { background: #6f737a; border-radius: 999px; }
         <div class="scope-control">
           <select id="voice"><option value="">内置日语语音</option></select>
         </div>
+        <p id="voiceCredit" class="voice-credits" hidden>内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></p>
       </div>
     </div>
-    <details class="voice-credits">
-      <summary>音频来源</summary>
-      <div>内置语音：Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></div>
-    </details>
   </details>
   <section class="card" aria-label="练习卡">
     <div class="round"><span id="counter"></span><progress id="progress" aria-label="本轮抽卡进度"></progress></div>
@@ -406,15 +401,18 @@ const progress = document.querySelector('#progress');
 const sound = document.querySelector('#audio');
 const soundStatus = document.querySelector('#soundStatus');
 const voiceSelect = document.querySelector('#voice');
+const voiceCredit = document.querySelector('#voiceCredit');
 const speechSynth = window.speechSynthesis;
 const japaneseVoices = new Map();
 let preferredVoice = null;
 let utterance;
 
 function updateSettingsSummary() {
-  document.querySelector('#currentMode').textContent = document.querySelector('[data-mode][aria-pressed=true]').textContent;
+  const mode = document.querySelector('[data-mode][aria-pressed=true]');
+  document.querySelector('#currentMode').textContent = mode.dataset.mode === 'both' ? '平假名与片假名' : mode.textContent;
   document.querySelector('#currentScope').textContent = scope.selectedOptions[0].textContent;
   document.querySelector('#currentVoice').textContent = voiceSelect.selectedOptions[0].textContent;
+  voiceCredit.hidden = voiceSelect.value !== '';
 }
 
 function refreshVoices() {
@@ -553,6 +551,10 @@ reveal.addEventListener('click', async () => {
   };
   message.onerror = () => {
     if (utterance === message) utterance = null;
+    if (request !== playRequest) return;
+    preferredVoice = '';
+    voiceSelect.value = '';
+    updateSettingsSummary();
     void playRecording(request, clipKey);
   };
   utterance = message;
