@@ -276,12 +276,13 @@ button:focus, a:focus, input:focus { outline: none; }
 }
 .deck-stack {
   --stack-edge: clamp(6px, 1.6vw, 11px);
+  --card-padding: clamp(7px, 5cqh, 30px);
+  --speaker-size: clamp(34px, 12cqh, 50px);
   container-type: size;
   flex: 1 1 0;
   min-height: 0;
   position: relative;
   isolation: isolate;
-  margin-inline: calc(var(--stack-edge) * 2);
   touch-action: none;
   touch-action: pinch-zoom;
 }
@@ -304,8 +305,6 @@ button:focus, a:focus, input:focus { outline: none; }
   box-shadow: 0 4px 13px #35475919;
 }
 .study-card {
-  --card-padding: clamp(7px, 5cqh, 30px);
-  --speaker-size: clamp(34px, 12cqh, 50px);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   width: 100%;
@@ -416,6 +415,30 @@ button:focus, a:focus, input:focus { outline: none; }
   --icon-button-size: var(--speaker-size);
   justify-self: center;
 }
+.study-card[data-listening] {
+  grid-template-rows: minmax(0, 1fr) auto var(--speaker-size);
+}
+.study-card[data-listening] .speaker {
+  --icon-button-size: clamp(48px, 18cqh, 90px);
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.study-card[data-listening] .answer { grid-row: 2; }
+.listen-answer {
+  position: absolute;
+  z-index: 1;
+  bottom: var(--card-padding);
+  left: 50%;
+  translate: -50% 0;
+  min-height: var(--speaker-size);
+  padding-inline: 16px;
+  border: 1px solid #fffd;
+  border-radius: 999px;
+  background: #ffffff91;
+  color: #394959;
+  box-shadow: 0 4px 13px #34465916, var(--highlight);
+  cursor: pointer;
+}
 .speaker-mark { position: relative; display: block; width: 22px; height: 22px; }
 .speaker-mark::before {
   content: "";
@@ -444,7 +467,7 @@ button:focus, a:focus, input:focus { outline: none; }
   .card-navigation button:not(:disabled):hover { color: var(--ink); }
   .practice-sections button[aria-pressed="false"]:hover,
   .choice-grid label:hover .choice-input:not(:checked) + .choice-tile { background: var(--glass-strong); box-shadow: var(--highlight); }
-  button.icon-button:hover, .study-card:hover .speaker { background: #fff; color: var(--ink); }
+  button.icon-button:hover, .study-card:hover .speaker, .listen-answer:hover { background: #fff; color: var(--ink); }
 }
 .voice-field { align-content: start; }
 .voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -459,7 +482,8 @@ a:focus-visible {
 }
 button.icon-button:focus-visible,
 .study-card:focus-visible .speaker,
-.card-navigation button:focus-visible {
+.card-navigation button:focus-visible,
+.listen-answer:focus-visible {
   background: var(--focus-fill);
   color: #fff;
 }
@@ -467,11 +491,11 @@ button.icon-button:focus-visible,
   header { margin-bottom: 16px; }
   .settings-launch { padding-inline: 12px; }
   .settings-fields { gap: 12px; }
-  .card {
-    align-self: center;
-    width: calc(100vw - 12px);
-    margin-top: 16px;
-  }
+  .card { margin-top: 16px; }
+}
+@media (max-width: 500px) and (pointer: coarse) {
+  .card { align-self: center; width: calc(100vw - 12px); }
+  .deck-stack { margin-inline: calc(var(--stack-edge) * 2); }
 }
 @media (max-height: 480px) {
   body { padding-block: 8px; }
@@ -501,7 +525,8 @@ button.icon-button:focus-visible,
   .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
   button.icon-button:focus-visible,
   .study-card:focus-visible .speaker,
-  .card-navigation button:focus-visible {
+  .card-navigation button:focus-visible,
+  .listen-answer:focus-visible {
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
@@ -515,7 +540,7 @@ button.icon-button:focus-visible,
   .choice-input:checked + .choice-tile .choice-mark[data-shape] { color: Highlight; }
 }
 
-.japanese-text {
+.study-prompt {
   align-self: center;
   justify-self: stretch;
   font-family: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif;
@@ -525,8 +550,9 @@ button.icon-button:focus-visible,
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+.study-card[data-content="words"] .study-prompt { font-size: min(clamp(34px, 11vw, 110px), 26cqh); }
 .study-card[data-content="words"] .japanese-text { font-size: min(clamp(50px, 13vw, 128px), 28cqh); }
-.study-card[data-content="phrases"] .japanese-text { font-size: min(clamp(28px, 7.5vw, 65px), 16cqh); }
+.study-card[data-content="phrases"] .study-prompt { font-size: min(clamp(28px, 7.5vw, 65px), 16cqh); }
 .study-card[data-content] .romaji { font-size: min(clamp(22px, 5.6vw, 32px), 9cqh); }
 .phrase-source {
   justify-self: start;
@@ -552,6 +578,7 @@ button.icon-button:focus-visible,
   <button type="button" class="settings-launch" id="settingsButton" aria-haspopup="dialog" aria-controls="practiceSettings" aria-label="练习设置" aria-describedby="settingsSummary">
     <span class="settings-values" id="settingsSummary">
       <span id="focusSummary"><span class="setting-name">练习重点</span><span class="setting-value" id="currentFocus">平假名</span></span>
+      <span id="modeSummary" hidden><span class="setting-name">练习方式</span><span class="setting-value" id="currentMode"></span></span>
       <span><span class="setting-name">练习范围</span><span class="setting-value" id="currentScope">基本假名</span></span>
     </span>
     <span class="settings-toggle" aria-hidden="true"></span>
@@ -566,6 +593,10 @@ button.icon-button:focus-visible,
         <fieldset class="field" id="focusField">
           <legend>练习重点</legend>
           <div class="choice-grid choice-grid--pair" id="focusChoices"></div>
+        </fieldset>
+        <fieldset class="field" id="modeField" hidden>
+          <legend>练习方式</legend>
+          <div class="choice-grid" id="modeChoices"></div>
         </fieldset>
         <fieldset class="field">
           <legend>练习范围</legend>
@@ -601,7 +632,8 @@ button.icon-button:focus-visible,
           <span class="tile" id="hiraTile"><span class="sr-only">平假名</span><span class="glyph" id="hira" lang="ja"></span></span>
           <span class="tile" id="kataTile"><span class="sr-only">片假名</span><span class="glyph" id="kata" lang="ja"></span></span>
         </span>
-        <span class="japanese-text" id="japaneseText" lang="ja" aria-live="polite" hidden></span>
+        <span class="study-prompt japanese-text" id="japaneseText" lang="ja" aria-live="polite" hidden></span>
+        <span class="study-prompt" id="chineseText" lang="zh-CN" aria-live="polite" hidden></span>
         <span class="answer" aria-live="polite" aria-atomic="true">
           <span id="hint" class="hint">这个假名怎么读？</span>
           <span id="romaji" class="romaji" lang="ja-Latn" hidden></span>
@@ -610,6 +642,7 @@ button.icon-button:focus-visible,
         <span id="revealLabel" class="sr-only">看答案并听发音</span>
         <span class="speaker icon-button" aria-hidden="true"><span class="speaker-mark"><span class="speaker-wave"></span></span></span>
       </button>
+      <button type="button" class="listen-answer" id="listenAnswer" hidden>看答案</button>
     </div>
     <p id="soundStatus" class="sound-status" role="status"></p>
     <nav class="card-navigation" aria-label="翻卡">
@@ -671,13 +704,20 @@ const choiceMarks = {
   food: '食', transport: '駅', daily: '物', greetings: '礼', ordering: '膳',
   shopping: '円', conversation: '話', travel: '旅',
 };
+const practiceModes = [
+  ['meaning', '看日语 → 想中文', '日'],
+  ['speaking', '看中文 → 说日语', '中'],
+  ['listening', '听日语 → 想意思', 'speaker'],
+];
 const focusChoices = document.querySelector('#focusChoices');
+const modeChoices = document.querySelector('#modeChoices');
 const scopeChoices = document.querySelector('#scopeChoices');
 const settings = document.querySelector('#practiceSettings');
 const globalSettings = document.querySelector('#globalSettings');
 const sectionButtons = document.querySelectorAll('[data-section]');
 const glyphs = document.querySelector('.glyphs');
 const japaneseText = document.querySelector('#japaneseText');
+const chineseText = document.querySelector('#chineseText');
 const hira = document.querySelector('#hira');
 const kata = document.querySelector('#kata');
 const tiles = { hira: document.querySelector('#hiraTile'), kata: document.querySelector('#kataTile') };
@@ -686,6 +726,7 @@ const romaji = document.querySelector('#romaji');
 const note = document.querySelector('#note');
 const stack = document.querySelector('.deck-stack');
 const reveal = document.querySelector('#reveal');
+const listenAnswer = document.querySelector('#listenAnswer');
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const revealLabel = document.querySelector('#revealLabel');
@@ -703,6 +744,7 @@ const audioPreferenceKey = 'kana-practice-audio';
 let activeSection = 'kana';
 let activeRange = 'all';
 let activeFocus = 'hira';
+let activeMode = practiceModes[0][0];
 let activeVoice = '';
 let preferredVoice = null;
 let utterance;
@@ -732,6 +774,7 @@ function saveAudioPreferences() {
 
 function updateSettingsSummary() {
   document.querySelector('#currentFocus').textContent = activeFocus === 'hira' ? '平假名' : '片假名';
+  document.querySelector('#currentMode').textContent = practiceModes.find(([key]) => key === activeMode)[1];
   document.querySelector('#currentScope').textContent = ranges[activeSection].find(([key]) => key === activeRange)[1];
 }
 
@@ -780,6 +823,8 @@ function selectSection(section) {
   renderChoices(scopeChoices, 'range', ranges[section].map(([key, label]) => [key, label, choiceMarks[key]]), activeRange);
   document.querySelector('#focusField').hidden = section !== 'kana';
   document.querySelector('#focusSummary').hidden = section !== 'kana';
+  document.querySelector('#modeField').hidden = section === 'kana';
+  document.querySelector('#modeSummary').hidden = section === 'kana';
   document.querySelector('#phraseSource').hidden = section !== 'phrases';
   updateSettingsSummary();
   stopTurnAnimation();
@@ -882,8 +927,13 @@ function showCard() {
   soundStatus.textContent = '';
   card = deck[position];
   const isKana = activeSection === 'kana';
+  const isSpeaking = !isKana && activeMode === 'speaking';
+  const isListening = !isKana && activeMode === 'listening';
   glyphs.hidden = !isKana;
-  japaneseText.hidden = isKana;
+  japaneseText.hidden = isKana || isSpeaking || isListening;
+  chineseText.hidden = !isSpeaking;
+  listenAnswer.hidden = !isListening;
+  reveal.toggleAttribute('data-listening', isListening);
   if (isKana) {
     delete reveal.dataset.content;
     glyphs.toggleAttribute('data-word', Boolean(card.word));
@@ -893,11 +943,14 @@ function showCard() {
   } else {
     reveal.dataset.content = activeSection;
     japaneseText.textContent = card.japanese;
+    chineseText.textContent = card.meaning;
   }
-  reveal.setAttribute('aria-labelledby', isKana ? 'glyphs revealLabel' : 'japaneseText revealLabel');
-  revealLabel.textContent = '看答案并听发音';
-  hint.textContent = isKana ? (card.word ? '这个词怎么读？' : '这个假名怎么读？') : '这是什么意思？';
-  hint.hidden = false;
+  const promptId = isKana ? glyphs.id : isSpeaking ? chineseText.id : japaneseText.id;
+  reveal.setAttribute('aria-labelledby', isListening ? revealLabel.id : `${promptId} ${revealLabel.id}`);
+  revealLabel.textContent = isListening ? '听日语发音' : '看答案并听发音';
+  hint.textContent = isKana ? (card.word ? '这个词怎么读？' : '这个假名怎么读？')
+    : isSpeaking ? '用日语怎么说？' : '这是什么意思？';
+  hint.hidden = isListening;
   romaji.hidden = true;
   note.hidden = true;
   counter.textContent = `${position + 1} / ${deck.length}`;
@@ -920,6 +973,32 @@ function startRound() {
   showCard();
 }
 
+function showAnswer() {
+  const isKana = activeSection === 'kana';
+  const isSpeaking = !isKana && activeMode === 'speaking';
+  const reading = card.romaji;
+  hint.hidden = true;
+  romaji.lang = isKana ? 'ja-Latn' : isSpeaking ? 'ja' : 'zh-CN';
+  romaji.textContent = isKana ? reading : isSpeaking ? card.japanese : card.meaning;
+  romaji.hidden = false;
+  note.lang = isKana ? 'zh-CN' : 'ja';
+  note.textContent = isKana ? (card.note ?? notes[reading] ?? '') : card.reading;
+  note.hidden = !note.textContent;
+  revealLabel.textContent = '再听一次';
+  if (reveal.hasAttribute('data-listening')) {
+    reveal.removeAttribute('data-listening');
+    japaneseText.hidden = false;
+    reveal.setAttribute('aria-labelledby', 'japaneseText revealLabel');
+    listenAnswer.hidden = true;
+  }
+}
+
+listenAnswer.addEventListener('click', () => {
+  const restoreFocus = document.activeElement === listenAnswer;
+  showAnswer();
+  if (restoreFocus) reveal.focus({ preventScroll: true });
+});
+
 reveal.addEventListener('click', async event => {
   if (suppressTap && (event.detail > 0 || event.pointerType === 'touch')) {
     suppressTap = false;
@@ -927,18 +1006,9 @@ reveal.addEventListener('click', async event => {
   }
   const request = ++playRequest;
   stopPronunciation();
-  const isKana = activeSection === 'kana';
-  const reading = card.romaji;
-  hint.hidden = true;
-  romaji.lang = isKana ? 'ja-Latn' : 'zh-CN';
-  romaji.textContent = isKana ? reading : card.meaning;
-  romaji.hidden = false;
-  note.lang = isKana ? 'zh-CN' : 'ja';
-  note.textContent = isKana ? (card.note ?? notes[reading] ?? '') : card.reading;
-  note.hidden = !note.textContent;
-  revealLabel.textContent = '再听一次';
+  if (!reveal.hasAttribute('data-listening')) showAnswer();
   soundStatus.textContent = '';
-  const clipKey = card.audioKey ?? reading;
+  const clipKey = card.audioKey ?? card.romaji;
   const voice = japaneseVoices.get(activeVoice);
   if (!voice || !window.SpeechSynthesisUtterance) {
     await playRecording(request, clipKey);
@@ -1104,7 +1174,7 @@ document.addEventListener('keydown', event => {
   if (settings.open || globalSettings.open || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const target = event.target;
   if (!(target instanceof Element) || target.isContentEditable || target.closest('input, select, textarea')) return;
-  if (event.key === ' ' && (target.closest('summary, a[href]') || (navigatingWithTab && target.closest('button')))) return;
+  if (event.key === ' ' && (target.closest('summary, a[href], #listenAnswer') || (navigatingWithTab && target.closest('button')))) return;
   const action = event.key === ' ' ? reveal : event.key === 'ArrowRight' ? next : event.key === 'ArrowLeft' ? previous : null;
   if (!action) return;
   event.preventDefault();
@@ -1112,6 +1182,13 @@ document.addEventListener('keydown', event => {
 });
 
 renderChoices(focusChoices, 'kana-focus', [['hira', '平假名', 'あ'], ['kata', '片假名', 'ア']], activeFocus);
+renderChoices(modeChoices, 'practice-mode', practiceModes, activeMode);
+modeChoices.addEventListener('change', event => {
+  activeMode = event.target.value;
+  updateSettingsSummary();
+  stopTurnAnimation();
+  showCard();
+});
 focusChoices.addEventListener('change', event => {
   activeFocus = event.target.value;
   const tile = tiles[activeFocus];
