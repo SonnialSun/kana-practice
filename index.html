@@ -218,7 +218,53 @@ button { font: inherit; }
   text-align: center;
   transition: background-color .16s, color .16s;
 }
-.choice-mark { font-size: 23px; font-weight: 650; line-height: 1.1; }
+.choice-mark {
+  display: grid;
+  height: 24px;
+  place-items: center;
+  font-family: "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+}
+.choice-mark[data-compact] { font-size: 17px; }
+.choice-mark[data-shape="random"]::before,
+.choice-mark[data-shape="random"]::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 21px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(0 38%, 77% 38%, 64% 10%, 72% 0, 100% 50%, 72% 100%, 64% 90%, 77% 62%, 0 62%);
+  transform: translateY(-4px);
+}
+.choice-mark[data-shape="random"]::after { transform: translateY(4px) rotate(180deg); }
+.choice-mark[data-shape="clock"]::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.choice-mark[data-shape="clock"]::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 6px;
+  height: 7px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  border-bottom-left-radius: 2px;
+  transform: translate(2px, -2px);
+}
+.choice-mark[data-shape="line"]::before {
+  content: "";
+  width: 19px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.choice-mark .speaker-wave, .choice-mark .speaker-wave::after { border-width: 2px; }
 .choice-caption { min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; }
 .choice-input:focus-visible + .choice-tile { outline: 2px solid var(--focus); outline-offset: 2px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -440,6 +486,11 @@ button { font: inherit; }
 @media (forced-colors: active) {
   .practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile { border-color: Highlight; color: Highlight; }
   .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
+  .choice-mark[data-shape="random"], .choice-mark[data-shape="line"] {
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+  .choice-input:checked + .choice-tile .choice-mark[data-shape] { color: Highlight; }
 }
 
 .japanese-text {
@@ -593,8 +644,8 @@ for (const section of ['words', 'phrases']) {
   decks.set(allKey, groups.flatMap(([, group]) => group.cards));
 }
 const choiceMarks = {
-  mixed: '⇄', 'words-all': '⇄', 'phrases-all': '⇄', all: 'あ', voiced: 'が', semi: 'ぱ',
-  yoon: 'きゃ', sokuon: 'っ', long: 'ー', nasal: 'ん', numbers: '123', times: '◷',
+  mixed: 'random', 'words-all': 'random', 'phrases-all': 'random', all: 'あ', voiced: 'が', semi: 'ぱ',
+  yoon: 'きゃ', sokuon: 'っ', long: 'line', nasal: 'ん', numbers: '123', times: 'clock',
   food: '食', transport: '駅', daily: '物', greetings: '礼', ordering: '膳',
   shopping: '円', conversation: '話', travel: '旅',
 };
@@ -676,7 +727,21 @@ function renderChoices(container, name, items, selected) {
     const icon = document.createElement('span');
     icon.className = 'choice-mark';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = mark;
+    if (['random', 'clock', 'line', 'speaker'].includes(mark)) {
+      icon.dataset.shape = mark;
+      if (mark === 'speaker') {
+        const speaker = document.createElement('span');
+        speaker.className = 'speaker-mark';
+        const wave = document.createElement('span');
+        wave.className = 'speaker-wave';
+        speaker.append(wave);
+        icon.append(speaker);
+      }
+    } else {
+      icon.lang = 'ja';
+      icon.toggleAttribute('data-compact', mark.length > 1);
+      icon.textContent = mark;
+    }
     const caption = document.createElement('span');
     caption.className = 'choice-caption';
     caption.textContent = text;
@@ -715,8 +780,8 @@ function refreshVoices() {
     ? preferredVoice
     : defaultVoice?.voiceURI ?? '';
   renderChoices(voiceChoices, 'pronunciation-voice', [
-    ['', '内置日语语音', '♪'],
-    ...available.map(voice => [voice.voiceURI, voice.name + '（设备）', '声']),
+    ['', '内置日语语音', 'speaker'],
+    ...available.map(voice => [voice.voiceURI, voice.name + '（设备）', 'speaker']),
   ], activeVoice);
   if (focusedVoice !== null) {
     const radios = [...voiceChoices.querySelectorAll('input')];
