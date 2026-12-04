@@ -19,7 +19,8 @@
   --edge: rgba(255,255,255,.48);
   --shadow: 0 8px 24px rgba(36,42,52,.10);
   --highlight: inset 0 1px 1px rgba(255,255,255,.75);
-  --selected: linear-gradient(180deg, #26272a, #1b1c1f);
+  --selected-bottom: #1b1c1f;
+  --selected: linear-gradient(180deg, #26272a, var(--selected-bottom));
   --selected-text: #f5f6f8;
   --selected-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 20px rgba(0,0,0,.18);
   --focus-fill: #36526f;
@@ -173,7 +174,7 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
   gap: 4px;
 }
 .dialogue-turn[data-side="right"] {
-  --bubble-color: #e4ebf2;
+  --bubble-color: var(--selected-bottom);
   justify-self: end;
 }
 .dialogue-bubble {
@@ -202,12 +203,13 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 .dialogue-turn[data-side="right"] .dialogue-bubble {
   border-end-start-radius: 18px;
   border-end-end-radius: 2px;
+  background: var(--selected);
+  color: var(--selected-text);
 }
 .dialogue-turn[data-side="right"] .dialogue-bubble::after {
   inset-inline: auto -5px;
   scale: -1 1;
 }
-.dialogue-turn[aria-current="true"] .dialogue-bubble { box-shadow: inset 0 0 0 1px #8195aa78; }
 .dialogue-role {
   grid-row: 2;
   justify-self: start;
@@ -215,9 +217,41 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 }
 .dialogue-turn[data-side="right"] .dialogue-role { justify-self: end; }
 .dialogue-role, .dialogue-meaning { display: block; color: var(--secondary); font-size: 13px; line-height: 1.5; }
+.dialogue-turn[data-side="right"] .dialogue-meaning { color: inherit; }
 .dialogue-japanese { display: block; margin: 2px 0; font-size: 16px; line-height: 1.5; }
 .dialogue-japanese, .dialogue-meaning { overflow-wrap: anywhere; }
-.dialogue-play { --icon-button-size: 42px; }
+.dialogue-play {
+  position: relative;
+  display: grid;
+  inline-size: 44px;
+  block-size: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dialogue-play::before {
+  content: "";
+  inline-size: 12px;
+  block-size: 14px;
+  margin-inline-start: 2px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.dialogue-play:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 9px;
+  inline-size: 14px;
+  border-block-end: 2px solid currentColor;
+}
+.dialogue-play[data-playing]::before { opacity: .6; }
+@media (prefers-reduced-motion: no-preference) {
+  .dialogue-play[data-playing]::before { animation: speaker-pulse .56s ease-in-out infinite alternate; }
+}
 .icon-button {
   display: grid;
   width: var(--icon-button-size, 44px);
@@ -589,6 +623,7 @@ button.icon-button:focus-visible,
   .settings-launch, .study-card { background: #f0f2f5; }
 }
 @media (forced-colors: active) {
+  .dialogue-play::before { background: ButtonText; forced-color-adjust: none; }
   .practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile { border-color: Highlight; color: Highlight; }
   .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
   button.icon-button:focus-visible,
@@ -1257,7 +1292,6 @@ async function pronounceCard(entry = card, indicator = reveal) {
 function openDialogue() {
   playRequest += 1;
   stopPronunciation();
-  const speaker = reveal.querySelector('.speaker-mark');
   const firstRole = card.dialogue[0].role;
   dialogueLines.replaceChildren(...card.dialogue.map((line, index) => {
     const turn = document.createElement('li');
@@ -1280,9 +1314,8 @@ function openDialogue() {
 
     const play = document.createElement('button');
     play.type = 'button';
-    play.className = 'icon-button dialogue-play';
+    play.className = 'dialogue-play';
     play.setAttribute('aria-label', textFor(`播放第 ${index + 1} 句`, `Play Line ${index + 1}`));
-    play.append(speaker.cloneNode(true));
     play.addEventListener('click', () => void pronounceCard(line, play));
     const bubble = document.createElement('div');
     bubble.className = 'dialogue-bubble';
