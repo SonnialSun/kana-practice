@@ -15,10 +15,12 @@
   --secondary: #5e6269;
   --line: #d4d6da;
   --glass: rgba(255,255,255,.24);
-  --glass-strong: rgba(255,255,255,.36);
   --edge: rgba(255,255,255,.48);
   --shadow: 0 8px 24px rgba(36,42,52,.10);
   --highlight: inset 0 1px 1px rgba(255,255,255,.75);
+  --option: #fff;
+  --option-hover: #f7f8fa;
+  --option-shadow: var(--highlight), 0 2px 8px #2637480c;
   --selected: linear-gradient(180deg, #26272a, #1b1c1f);
   --selected-text: #f5f6f8;
   --selected-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 20px rgba(0,0,0,.18);
@@ -62,23 +64,24 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 .practice-sections {
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: 8px;
   margin-bottom: 8px;
 }
-.practice-sections button {
-  flex: 1;
-  min-height: 38px;
-  padding: 7px 5px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: transparent;
+.selection-surface {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-panel);
+  background: var(--option);
   color: var(--ink);
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
+  box-shadow: var(--option-shadow);
+  -webkit-tap-highlight-color: transparent;
 }
-.practice-sections button[aria-pressed="true"] {
-  font-weight: 600;
+.practice-sections button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 5px;
+  font-size: 14px;
+  cursor: pointer;
 }
 .settings-launch {
   flex: none;
@@ -185,7 +188,7 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
   padding: 10px 12px;
   border-radius: 18px;
   border-end-start-radius: 0;
-  background: #fff;
+  background: var(--option);
 }
 .dialogue-turn[data-side="right"] .dialogue-bubble {
   border-end-start-radius: 18px;
@@ -203,40 +206,36 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 .dialogue-turn[data-side="right"] .dialogue-meaning { color: inherit; }
 .dialogue-japanese { display: block; margin: 2px 0; font-size: 16px; line-height: 1.5; }
 .dialogue-japanese, .dialogue-meaning { overflow-wrap: anywhere; }
-.dialogue-play {
+.bare-icon-button {
   position: relative;
-  display: grid;
-  inline-size: 44px;
-  block-size: 44px;
-  place-items: center;
-  padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
-.dialogue-play:focus-visible::after {
+.bare-icon-button:focus-visible::before {
   content: "";
   position: absolute;
-  inset-block-end: 9px;
+  inset-block-end: 7px;
+  inset-inline-start: calc(50% - 7px);
   inline-size: 14px;
   border-block-end: 2px solid currentColor;
 }
-.icon-button {
+.dialogue-play { color: inherit; }
+.icon-button, .bare-icon-button {
   display: grid;
   width: var(--icon-button-size, 44px);
   height: var(--icon-button-size, 44px);
   place-items: center;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-button {
   border: 1px solid #fffd;
   border-radius: 50%;
   background: #ffffff91;
   color: #394959;
   box-shadow: 0 4px 13px #34465916, var(--highlight);
-  -webkit-tap-highlight-color: transparent;
 }
-button.icon-button { cursor: pointer; }
+button.icon-button, .bare-icon-button { cursor: pointer; }
 .global-settings-launch {
   position: absolute;
   top: 0;
@@ -286,13 +285,7 @@ button { font: inherit; }
   min-height: 76px;
   gap: 5px;
   padding: 8px 5px;
-  border: 1px solid #fff9;
-  border-radius: 18px;
-  background: #ffffffb5;
-  color: var(--ink);
-  box-shadow: var(--highlight), 0 2px 8px #2637480c;
   text-align: center;
-  transition: background-color .16s, color .16s;
 }
 .choice-mark {
   display: grid;
@@ -413,16 +406,7 @@ button:focus, a:focus, input:focus { outline: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .card-navigation button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
   color: var(--secondary);
-  cursor: pointer;
 }
 .card-navigation button:disabled { opacity: .34; cursor: default; }
 .card-navigation button::after {
@@ -529,18 +513,19 @@ button:focus, a:focus, input:focus { outline: none; }
   from { transform: scale(.78); opacity: .46; }
   to { transform: scale(1.15); opacity: 1; }
 }
-.practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile {
+.selection-surface[aria-pressed="true"], .choice-input:checked + .selection-surface {
   border-color: rgba(255,255,255,.08);
   background: var(--selected);
   color: var(--selected-text);
   box-shadow: var(--selected-shadow);
+  font-weight: 600;
 }
 .touch-guide { display: none; }
 @media (hover: hover) {
   .card-navigation button:not(:disabled):hover { color: var(--ink); }
-  .practice-sections button[aria-pressed="false"]:hover,
-  .choice-grid label:hover .choice-input:not(:checked) + .choice-tile { background: var(--glass-strong); box-shadow: var(--highlight); }
-  button.icon-button:hover, .study-card:not([data-listening]):hover .speaker { background: #fff; color: var(--ink); }
+  .selection-surface[aria-pressed="false"]:hover,
+  .choice-grid label:hover .choice-input:not(:checked) + .selection-surface { background: var(--option-hover); }
+  button.icon-button:hover, .study-card:not([data-listening]):hover .speaker { background: var(--option); color: var(--ink); }
 }
 .voice-field { align-content: start; }
 .voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -555,8 +540,7 @@ a:focus-visible {
   text-underline-offset: .25em;
 }
 button.icon-button:focus-visible,
-.study-card:not([data-listening]):focus-visible .speaker,
-.card-navigation button:focus-visible {
+.study-card:not([data-listening]):focus-visible .speaker {
   background: var(--focus-fill);
   color: #fff;
 }
@@ -596,11 +580,15 @@ button.icon-button:focus-visible,
   .settings-launch, .study-card { background: #f0f2f5; }
 }
 @media (forced-colors: active) {
-  .practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile { border-color: Highlight; color: Highlight; }
+  .selection-surface[aria-pressed="true"], .choice-input:checked + .selection-surface {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
   .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
   button.icon-button:focus-visible,
-  .study-card:not([data-listening]):focus-visible .speaker,
-  .card-navigation button:focus-visible {
+  .study-card:not([data-listening]):focus-visible .speaker {
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
@@ -611,7 +599,8 @@ button.icon-button:focus-visible,
     color: ButtonText;
     forced-color-adjust: none;
   }
-  .choice-input:checked + .choice-tile .choice-mark[data-shape] { color: Highlight; }
+  .choice-input:checked + .choice-tile .choice-mark[data-shape] { color: HighlightText; }
+  .choice-input:checked + .choice-tile .speaker-mark::before { background: HighlightText; }
 }
 
 .study-prompt {
@@ -645,9 +634,9 @@ button.icon-button:focus-visible,
     <button type="button" id="globalSettingsButton" class="global-settings-launch icon-button" aria-haspopup="dialog" aria-controls="globalSettings" aria-label="全局设置" data-en-label="Global Settings" title="全局设置" data-en-title="Global Settings"><span class="gear-mark" aria-hidden="true"></span></button>
   </header>
   <nav class="practice-sections" aria-label="练习内容" data-en-label="Practice Sections">
-    <button type="button" data-section="kana" aria-pressed="true" data-en="Kana">假名练习</button>
-    <button type="button" data-section="words" aria-pressed="false" data-en="Vocabulary">常用词语</button>
-    <button type="button" data-section="phrases" aria-pressed="false" data-en="Phrases">常用短句</button>
+    <button type="button" class="selection-surface" data-section="kana" aria-pressed="true" data-en="Kana">假名练习</button>
+    <button type="button" class="selection-surface" data-section="words" aria-pressed="false" data-en="Vocabulary">常用词语</button>
+    <button type="button" class="selection-surface" data-section="phrases" aria-pressed="false" data-en="Phrases">常用短句</button>
   </nav>
   <button type="button" class="settings-launch" id="settingsButton" aria-haspopup="dialog" aria-controls="practiceSettings" aria-label="练习设置" data-en-label="Practice Settings" aria-describedby="settingsSummary">
     <span class="settings-values" id="settingsSummary">
@@ -734,9 +723,9 @@ button.icon-button:focus-visible,
     </div>
     <p id="soundStatus" class="sound-status" role="status"></p>
     <nav class="card-navigation" aria-label="翻卡" data-en-label="Card Navigation">
-      <button type="button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" data-en-label="Previous Card" disabled></button>
+      <button type="button" class="bare-icon-button" id="previous" aria-keyshortcuts="ArrowLeft" aria-label="上一张" data-en-label="Previous Card" disabled></button>
       <span id="counter"></span>
-      <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-label="下一张"></button>
+      <button type="button" class="bare-icon-button" id="next" aria-keyshortcuts="ArrowRight" aria-label="下一张"></button>
     </nav>
   </section>
 </main>
@@ -936,7 +925,7 @@ function renderChoices(container, name, items, selected) {
     input.value = key;
     input.checked = key === selected;
     const tile = document.createElement('span');
-    tile.className = 'choice-tile';
+    tile.className = 'choice-tile selection-surface';
     const icon = document.createElement('span');
     icon.className = 'choice-mark';
     icon.setAttribute('aria-hidden', 'true');
@@ -1287,7 +1276,7 @@ function openDialogue() {
 
     const play = document.createElement('button');
     play.type = 'button';
-    play.className = 'dialogue-play';
+    play.className = 'bare-icon-button dialogue-play';
     play.setAttribute('aria-label', textFor(`播放第 ${index + 1} 句`, `Play Line ${index + 1}`));
     const icon = speakerIcon.cloneNode(true);
     icon.setAttribute('aria-hidden', 'true');
