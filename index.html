@@ -415,15 +415,13 @@ button:focus, a:focus, input:focus { outline: none; }
   --icon-button-size: var(--speaker-size);
   justify-self: center;
 }
-.study-card[data-listening-mode] .speaker {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
 .study-card[data-listening] .speaker {
   --icon-button-size: clamp(48px, 18cqh, 90px);
   grid-area: 1 / 1;
   align-self: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .study-card[data-listening] .answer { grid-row: 2; }
 .study-card[data-listening] .speaker-mark { scale: 1.65; }
@@ -444,7 +442,7 @@ button:focus, a:focus, input:focus { outline: none; }
 }
 .speaker-wave { inset: 2px 0 2px 4px; }
 .speaker-wave::after { content: ""; inset: 2px; }
-.study-card[data-playing] .speaker-mark { color: #24618a; }
+.study-card[data-playing] .speaker-wave { opacity: .65; }
 @media (prefers-reduced-motion: no-preference) {
   .study-card[data-playing] .speaker-wave {
     transform-origin: left center;
@@ -466,7 +464,7 @@ button:focus, a:focus, input:focus { outline: none; }
   .card-navigation button:not(:disabled):hover { color: var(--ink); }
   .practice-sections button[aria-pressed="false"]:hover,
   .choice-grid label:hover .choice-input:not(:checked) + .choice-tile { background: var(--glass-strong); box-shadow: var(--highlight); }
-  button.icon-button:hover, .study-card:not([data-listening-mode]):hover .speaker { background: #fff; color: var(--ink); }
+  button.icon-button:hover, .study-card:not([data-listening]):hover .speaker { background: #fff; color: var(--ink); }
 }
 .voice-field { align-content: start; }
 .voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -475,18 +473,17 @@ button:focus, a:focus, input:focus { outline: none; }
 .settings-launch:focus-visible .setting-value,
 .choice-input:focus-visible + .choice-tile .choice-caption,
 .volume-field:has(input:focus-visible) label,
-.study-card[data-listening-mode]:focus-visible .answer,
+.study-card[data-listening]:focus-visible .answer,
 a:focus-visible {
   text-decoration: underline 2px;
   text-underline-offset: .25em;
 }
 button.icon-button:focus-visible,
-.study-card:not([data-listening-mode]):focus-visible .speaker,
+.study-card:not([data-listening]):focus-visible .speaker,
 .card-navigation button:focus-visible {
   background: var(--focus-fill);
   color: #fff;
 }
-.study-card[data-playing]:not([data-listening-mode]):focus-visible .speaker-mark { color: #c8eaff; }
 @media (max-width: 500px) {
   header { margin-bottom: 16px; }
   .settings-launch { padding-inline: 12px; }
@@ -524,14 +521,14 @@ button.icon-button:focus-visible,
   .practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile { border-color: Highlight; color: Highlight; }
   .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
   button.icon-button:focus-visible,
-  .study-card:not([data-listening-mode]):focus-visible .speaker,
+  .study-card:not([data-listening]):focus-visible .speaker,
   .card-navigation button:focus-visible {
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
   }
   button.icon-button:focus-visible .gear-mark,
-  .study-card:not([data-listening-mode]):focus-visible .speaker-mark::before { background: HighlightText; }
+  .study-card:not([data-listening]):focus-visible .speaker-mark::before { background: HighlightText; }
   .choice-mark[data-shape="random"], .choice-mark[data-shape="line"] {
     color: ButtonText;
     forced-color-adjust: none;
@@ -951,7 +948,6 @@ function showCard() {
   const isListening = !isKana && activeMode === 'listening';
   retryOnReveal = false;
   listeningPending = isListening;
-  reveal.toggleAttribute('data-listening-mode', isListening);
   glyphs.hidden = !isKana;
   japaneseText.hidden = isKana || isSpeaking || isListening;
   chineseText.hidden = !isSpeaking;
