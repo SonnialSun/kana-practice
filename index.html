@@ -22,7 +22,7 @@
   --selected: linear-gradient(180deg, #26272a, #1b1c1f);
   --selected-text: #f5f6f8;
   --selected-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 20px rgba(0,0,0,.18);
-  --focus: #45484d;
+  --focus-fill: #36526f;
   --radius-shell: 20px;
   --radius-panel: 16px;
   --radius-card: 12px;
@@ -266,18 +266,13 @@ button { font: inherit; }
 }
 .choice-mark .speaker-wave, .choice-mark .speaker-wave::after { border-width: 2px; }
 .choice-caption { min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; }
-.choice-input:focus-visible + .choice-tile { outline: 2px solid var(--focus); outline-offset: 2px; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+button:focus, a:focus, input:focus { outline: none; }
 .card {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
-  position: relative;
-  left: 50%;
-  width: min(900px, calc(100vw - 24px));
   margin: 20px 0 0;
-  transform: translateX(-50%);
 }
 .deck-stack {
   --stack-edge: clamp(6px, 1.6vw, 11px);
@@ -454,11 +449,29 @@ button { font: inherit; }
 .voice-field { align-content: start; }
 .voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 .voice-credits a { color: inherit; }
+.practice-sections button:focus-visible,
+.settings-launch:focus-visible .setting-value,
+.choice-input:focus-visible + .choice-tile .choice-caption,
+.volume-field:has(input:focus-visible) label,
+a:focus-visible {
+  text-decoration: underline 2px;
+  text-underline-offset: .25em;
+}
+button.icon-button:focus-visible,
+.study-card:focus-visible .speaker,
+.card-navigation button:focus-visible {
+  background: var(--focus-fill);
+  color: #fff;
+}
 @media (max-width: 500px) {
   header { margin-bottom: 16px; }
   .settings-launch { padding-inline: 12px; }
   .settings-fields { gap: 12px; }
-  .card { width: calc(100vw - 12px); margin-top: 16px; }
+  .card {
+    align-self: center;
+    width: calc(100vw - 12px);
+    margin-top: 16px;
+  }
 }
 @media (max-height: 480px) {
   body { padding-block: 8px; }
@@ -486,6 +499,15 @@ button { font: inherit; }
 @media (forced-colors: active) {
   .practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile { border-color: Highlight; color: Highlight; }
   .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
+  button.icon-button:focus-visible,
+  .study-card:focus-visible .speaker,
+  .card-navigation button:focus-visible {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  button.icon-button:focus-visible .gear-mark,
+  .study-card:focus-visible .speaker-mark::before { background: HighlightText; }
   .choice-mark[data-shape="random"], .choice-mark[data-shape="line"] {
     color: ButtonText;
     forced-color-adjust: none;
