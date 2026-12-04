@@ -139,29 +139,50 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 }
 .settings-dialog::backdrop { background: #1b263443; }
 .settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
 }
 .settings-heading h2 { margin: 0; font-size: 19px; font-weight: 600; }
-.global-settings-launch, .dialog-close {
+.settings-heading h2:focus { outline: none; }
+.icon-button {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: var(--icon-button-size, 44px);
+  height: var(--icon-button-size, 44px);
   place-items: center;
   padding: 0;
-  border: 1px solid var(--edge);
+  border: 1px solid #fffd;
   border-radius: 50%;
-  background: var(--glass-strong);
-  color: var(--ink);
-  cursor: pointer;
+  background: #ffffff91;
+  color: #394959;
+  box-shadow: 0 4px 13px #34465916, var(--highlight);
   -webkit-tap-highlight-color: transparent;
 }
+button.icon-button { cursor: pointer; }
 .global-settings-launch {
   position: absolute;
   top: 0;
   right: 0;
-  font-size: 23px;
 }
-.settings-footer { display: grid; place-items: center; margin-top: 18px; }
+.dialog-close { flex: none; }
+.gear-mark {
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  clip-path: polygon(
+    81.4% 39.8%, 97.3% 41.7%, 97.3% 58.3%, 81.4% 60.2%,
+    79.4% 65.0%, 89.3% 77.5%, 77.5% 89.3%, 65.0% 79.4%,
+    60.2% 81.4%, 58.3% 97.3%, 41.7% 97.3%, 39.8% 81.4%,
+    35.0% 79.4%, 22.5% 89.3%, 10.7% 77.5%, 20.6% 65.0%,
+    18.6% 60.2%, 2.7% 58.3%, 2.7% 41.7%, 18.6% 39.8%,
+    20.6% 35.0%, 10.7% 22.5%, 22.5% 10.7%, 35.0% 20.6%,
+    39.8% 18.6%, 41.7% 2.7%, 58.3% 2.7%, 60.2% 18.6%,
+    65.0% 20.6%, 77.5% 10.7%, 89.3% 22.5%, 79.4% 35.0%
+  );
+  mask-image: radial-gradient(circle, transparent 3px, #000 3.5px);
+}
 .dialog-close span { display: grid; place-items: center; }
 .dialog-close span::before, .dialog-close span::after {
   content: "";
@@ -364,16 +385,8 @@ button, select { font: inherit; }
   white-space: nowrap;
 }
 .speaker {
+  --icon-button-size: var(--speaker-size);
   justify-self: center;
-  display: grid;
-  width: var(--speaker-size);
-  height: var(--speaker-size);
-  place-items: center;
-  border: 1px solid #fffd;
-  border-radius: 50%;
-  background: #ffffff91;
-  color: #394959;
-  box-shadow: 0 4px 13px #34465916, var(--highlight);
 }
 .speaker-mark { position: relative; display: block; width: 22px; height: 22px; }
 .speaker-mark::before {
@@ -402,7 +415,7 @@ button, select { font: inherit; }
 @media (hover: hover) {
   .card-navigation button:not(:disabled):hover { color: var(--ink); }
   :is(.segmented, .practice-sections) button[aria-pressed="false"]:hover { background: var(--glass-strong); box-shadow: var(--highlight); }
-  .study-card:hover .speaker { background: #fff; color: var(--ink); }
+  button.icon-button:hover, .study-card:hover .speaker { background: #fff; color: var(--ink); }
 }
 .segmented button:active { box-shadow: inset 0 1px 4px rgba(0,0,0,.15); }
 .voice-field { align-content: start; }
@@ -441,7 +454,7 @@ button, select { font: inherit; }
 }
 @media (forced-colors: active) {
   :is(.segmented, .practice-sections) button[aria-pressed="true"] { border-color: Highlight; color: Highlight; }
-  .scope-control::after, .speaker-mark::before { background: ButtonText; forced-color-adjust: none; }
+  .scope-control::after, .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
 }
 
 .japanese-text {
@@ -458,8 +471,7 @@ button, select { font: inherit; }
 .study-card[data-content="phrases"] .japanese-text { font-size: min(clamp(28px, 7.5vw, 65px), 16cqh); }
 .study-card[data-content] .romaji { font-size: min(clamp(22px, 5.6vw, 32px), 9cqh); }
 .phrase-source {
-  align-self: center;
-  flex: none;
+  justify-self: start;
   color: var(--secondary);
   font-size: 12px;
   line-height: 1.5;
@@ -472,7 +484,7 @@ button, select { font: inherit; }
   <header>
     <h1>日语练习</h1>
     <p><span class="keyboard-guide">用 ← / → 翻卡，按空格听发音。</span><span class="touch-guide">轻点卡片听发音，左右滑动换卡。</span></p>
-    <button type="button" id="globalSettingsButton" class="global-settings-launch" aria-haspopup="dialog" aria-controls="globalSettings" aria-label="全局设置" title="全局设置"><span aria-hidden="true">⚙︎</span></button>
+    <button type="button" id="globalSettingsButton" class="global-settings-launch icon-button" aria-haspopup="dialog" aria-controls="globalSettings" aria-label="全局设置" title="全局设置"><span class="gear-mark" aria-hidden="true"></span></button>
   </header>
   <nav class="practice-sections" aria-label="练习内容">
     <button type="button" data-section="kana" aria-pressed="true">假名练习</button>
@@ -489,7 +501,8 @@ button, select { font: inherit; }
   <dialog id="practiceSettings" class="settings-dialog" aria-labelledby="settingsTitle">
     <form method="dialog">
       <div class="settings-heading">
-        <h2 id="settingsTitle">练习设置</h2>
+        <h2 id="settingsTitle" tabindex="-1" autofocus>练习设置</h2>
+        <button class="dialog-close icon-button" type="submit" aria-label="关闭练习设置"><span aria-hidden="true"></span></button>
       </div>
       <div class="settings-fields">
         <fieldset class="field" id="focusField">
@@ -503,13 +516,16 @@ button, select { font: inherit; }
           <label for="scope">练习范围</label>
           <div class="scope-control"><select id="scope"></select></div>
         </div>
+        <a id="phraseSource" class="phrase-source" href="https://jpfbj.cn/irodori/starter/pdf.php" target="_blank" rel="noopener" hidden>短句参考《IRODORI》入门</a>
       </div>
-      <div class="settings-footer"><button class="dialog-close" type="submit" aria-label="关闭练习设置"><span aria-hidden="true"></span></button></div>
     </form>
   </dialog>
   <dialog id="globalSettings" class="settings-dialog" aria-labelledby="globalSettingsTitle">
     <form method="dialog">
-      <div class="settings-heading"><h2 id="globalSettingsTitle">全局设置</h2></div>
+      <div class="settings-heading">
+        <h2 id="globalSettingsTitle" tabindex="-1" autofocus>全局设置</h2>
+        <button class="dialog-close icon-button" type="submit" aria-label="关闭全局设置"><span aria-hidden="true"></span></button>
+      </div>
       <div class="settings-fields">
         <div class="field voice-field">
           <label for="voice">发音语音</label>
@@ -523,7 +539,6 @@ button, select { font: inherit; }
           <input id="volume" type="range" min="0" max="100" step="5" value="100">
         </div>
       </div>
-      <div class="settings-footer"><button class="dialog-close" type="submit" aria-label="关闭全局设置"><span aria-hidden="true"></span></button></div>
     </form>
   </dialog>
   <section class="card" aria-label="练习卡">
@@ -540,7 +555,7 @@ button, select { font: inherit; }
           <span id="note" class="note" hidden></span>
         </span>
         <span id="revealLabel" class="sr-only">看答案并听发音</span>
-        <span class="speaker" aria-hidden="true"><span class="speaker-mark"><span class="speaker-wave"></span></span></span>
+        <span class="speaker icon-button" aria-hidden="true"><span class="speaker-mark"><span class="speaker-wave"></span></span></span>
       </button>
     </div>
     <p id="soundStatus" class="sound-status" role="status"></p>
@@ -549,7 +564,6 @@ button, select { font: inherit; }
       <span id="counter"></span>
       <button type="button" id="next" aria-keyshortcuts="ArrowRight" aria-label="下一张"></button>
     </nav>
-    <a id="phraseSource" class="phrase-source" href="https://jpfbj.cn/irodori/starter/pdf.php" target="_blank" rel="noopener" hidden>短句参考《IRODORI》入门</a>
   </section>
 </main>
 <audio id="audio" preload="none"></audio>
