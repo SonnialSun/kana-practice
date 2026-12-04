@@ -164,25 +164,56 @@ header p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; line-heigh
 .dialogue-panel { width: min(500px, calc(100vw - 32px)); }
 .dialogue-lines { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
 .dialogue-turn {
+  --bubble-color: #fff;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   justify-self: start;
-  align-items: center;
   inline-size: fit-content;
   max-inline-size: 90%;
+  gap: 4px;
+}
+.dialogue-turn[data-side="right"] {
+  --bubble-color: #e4ebf2;
+  justify-self: end;
+}
+.dialogue-bubble {
+  position: relative;
+  display: grid;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: 12px;
   padding: 10px 12px;
   border-radius: 18px;
-  border-end-start-radius: 5px;
-  background: #fff;
+  border-end-start-radius: 2px;
+  background: var(--bubble-color);
 }
-.dialogue-turn[data-side="right"] {
-  justify-self: end;
+.dialogue-bubble::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: -5px;
+  inline-size: 9px;
+  block-size: 8px;
+  background: var(--bubble-color);
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+.dialogue-turn[data-side="right"] .dialogue-bubble {
   border-end-start-radius: 18px;
-  border-end-end-radius: 5px;
-  background: #e4ebf2;
+  border-end-end-radius: 2px;
 }
-.dialogue-turn[aria-current="true"] { box-shadow: inset 0 0 0 1px #8195aa78; }
+.dialogue-turn[data-side="right"] .dialogue-bubble::after {
+  inset-inline: auto -5px;
+  scale: -1 1;
+}
+.dialogue-turn[aria-current="true"] .dialogue-bubble { box-shadow: inset 0 0 0 1px #8195aa78; }
+.dialogue-role {
+  grid-row: 2;
+  justify-self: start;
+  margin-inline: 6px;
+}
+.dialogue-turn[data-side="right"] .dialogue-role { justify-self: end; }
 .dialogue-role, .dialogue-meaning { display: block; color: var(--secondary); font-size: 13px; line-height: 1.5; }
 .dialogue-japanese { display: block; margin: 2px 0; font-size: 16px; line-height: 1.5; }
 .dialogue-japanese, .dialogue-meaning { overflow-wrap: anywhere; }
@@ -1245,7 +1276,7 @@ function openDialogue() {
     const translation = document.createElement('span');
     translation.className = 'dialogue-meaning';
     translation.textContent = textFor(line.meaning, line.meaningEn);
-    text.append(role, japanese, translation);
+    text.append(japanese, translation);
 
     const play = document.createElement('button');
     play.type = 'button';
@@ -1253,7 +1284,10 @@ function openDialogue() {
     play.setAttribute('aria-label', textFor(`播放第 ${index + 1} 句`, `Play Line ${index + 1}`));
     play.append(speaker.cloneNode(true));
     play.addEventListener('click', () => void pronounceCard(line, play));
-    turn.append(text, play);
+    const bubble = document.createElement('div');
+    bubble.className = 'dialogue-bubble';
+    bubble.append(text, play);
+    turn.append(role, bubble);
     return turn;
   }));
   dialoguePanel.showModal();
