@@ -196,44 +196,31 @@ button.icon-button { cursor: pointer; }
 .volume-row output { color: var(--secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 .volume-field input[type="range"] { width: 100%; margin: 0; min-height: 24px; accent-color: #45484d; }
 .settings-fields { display: grid; gap: 16px; }
-.settings-fields .segmented button { flex: 1; }
 .field { display: grid; gap: 8px; margin: 0; min-width: 0; padding: 0; border: 0; }
 .field label, legend { padding: 0; color: var(--secondary); font-size: 13px; line-height: 1.6; }
 legend { margin-bottom: 8px; }
-button, select { font: inherit; }
-.segmented { display: flex; gap: 4px; }
-.segmented button, select {
-  min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  padding: 8px 14px;
+button { font: inherit; }
+.choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.choice-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice-grid > label { position: relative; display: grid; min-width: 0; cursor: pointer; }
+.choice-tile {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 76px;
+  gap: 5px;
+  padding: 8px 5px;
+  border: 1px solid #fff9;
+  border-radius: 18px;
+  background: #ffffffb5;
   color: var(--ink);
-  font-size: 14px;
-  line-height: 1.45;
+  box-shadow: var(--highlight), 0 2px 8px #2637480c;
+  text-align: center;
+  transition: background-color .16s, color .16s;
 }
-.segmented button { background: transparent; cursor: pointer; white-space: nowrap; }
-.scope-control { position: relative; --inset: 14px; --chevron-width: 12px; }
-.scope-control select {
-  display: block;
-  width: 100%;
-  appearance: none;
-  padding-inline: var(--inset) calc(var(--inset) + var(--chevron-width) + 8px);
-  border-color: var(--line);
-  background: var(--glass-strong);
-  cursor: pointer;
-}
-.scope-control::after {
-  content: "";
-  position: absolute;
-  inset-inline-end: calc(var(--inset) + 1px);
-  top: 50%;
-  width: var(--chevron-width);
-  height: 7px;
-  transform: translateY(-50%);
-  clip-path: polygon(0 18%, 12% 0, 50% 70%, 88% 0, 100% 18%, 50% 100%);
-  background: currentColor;
-  pointer-events: none;
-}
+.choice-mark { font-size: 23px; font-weight: 650; line-height: 1.1; }
+.choice-caption { min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; }
+.choice-input:focus-visible + .choice-tile { outline: 2px solid var(--focus); outline-offset: 2px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .card {
   display: flex;
@@ -405,7 +392,7 @@ button, select { font: inherit; }
 }
 .speaker-wave { inset: 2px 0 2px 4px; }
 .speaker-wave::after { content: ""; inset: 2px; }
-:is(.segmented, .practice-sections) button[aria-pressed="true"] {
+.practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile {
   border-color: rgba(255,255,255,.08);
   background: var(--selected);
   color: var(--selected-text);
@@ -414,19 +401,17 @@ button, select { font: inherit; }
 .touch-guide { display: none; }
 @media (hover: hover) {
   .card-navigation button:not(:disabled):hover { color: var(--ink); }
-  :is(.segmented, .practice-sections) button[aria-pressed="false"]:hover { background: var(--glass-strong); box-shadow: var(--highlight); }
+  .practice-sections button[aria-pressed="false"]:hover,
+  .choice-grid label:hover .choice-input:not(:checked) + .choice-tile { background: var(--glass-strong); box-shadow: var(--highlight); }
   button.icon-button:hover, .study-card:hover .speaker { background: #fff; color: var(--ink); }
 }
-.segmented button:active { box-shadow: inset 0 1px 4px rgba(0,0,0,.15); }
 .voice-field { align-content: start; }
-.voice-field select { text-overflow: ellipsis; }
 .voice-credits { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 .voice-credits a { color: inherit; }
 @media (max-width: 500px) {
   header { margin-bottom: 16px; }
   .settings-launch { padding-inline: 12px; }
   .settings-fields { gap: 12px; }
-  .segmented button { flex: 1; padding-inline: 4px; }
   .card { width: calc(100vw - 12px); margin-top: 16px; }
 }
 @media (max-height: 480px) {
@@ -453,8 +438,8 @@ button, select { font: inherit; }
   .settings-launch, .study-card { background: #f0f2f5; }
 }
 @media (forced-colors: active) {
-  :is(.segmented, .practice-sections) button[aria-pressed="true"] { border-color: Highlight; color: Highlight; }
-  .scope-control::after, .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
+  .practice-sections button[aria-pressed="true"], .choice-input:checked + .choice-tile { border-color: Highlight; color: Highlight; }
+  .speaker-mark::before, .gear-mark { background: ButtonText; forced-color-adjust: none; }
 }
 
 .japanese-text {
@@ -507,15 +492,12 @@ button, select { font: inherit; }
       <div class="settings-fields">
         <fieldset class="field" id="focusField">
           <legend>练习重点</legend>
-          <div class="segmented">
-            <button type="button" data-focus="hira" aria-pressed="true">平假名</button>
-            <button type="button" data-focus="kata" aria-pressed="false">片假名</button>
-          </div>
+          <div class="choice-grid choice-grid--pair" id="focusChoices"></div>
         </fieldset>
-        <div class="field">
-          <label for="scope">练习范围</label>
-          <div class="scope-control"><select id="scope"></select></div>
-        </div>
+        <fieldset class="field">
+          <legend>练习范围</legend>
+          <div class="choice-grid" id="scopeChoices"></div>
+        </fieldset>
         <a id="phraseSource" class="phrase-source" href="https://jpfbj.cn/irodori/starter/pdf.php" target="_blank" rel="noopener" hidden>短句参考《IRODORI》入门</a>
       </div>
     </form>
@@ -527,13 +509,11 @@ button, select { font: inherit; }
         <button class="dialog-close icon-button" type="submit" aria-label="关闭全局设置"><span aria-hidden="true"></span></button>
       </div>
       <div class="settings-fields">
-        <div class="field voice-field">
-          <label for="voice">发音语音</label>
-          <div class="scope-control">
-            <select id="voice"><option value="">内置日语语音</option></select>
-          </div>
+        <fieldset class="field voice-field">
+          <legend>发音语音</legend>
+          <div class="choice-grid choice-grid--pair" id="voiceChoices"></div>
           <p id="voiceCredit" class="voice-credits" hidden>内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></p>
-        </div>
+        </fieldset>
         <div class="field volume-field">
           <div class="volume-row"><label for="volume">发音音量</label><output for="volume" id="volumeValue">100%</output></div>
           <input id="volume" type="range" min="0" max="100" step="5" value="100">
@@ -612,11 +592,17 @@ for (const section of ['words', 'phrases']) {
   ranges[section] = [[allKey, '全部随机'], ...groups.map(([key, group]) => [key, group.label])];
   decks.set(allKey, groups.flatMap(([, group]) => group.cards));
 }
-const scope = document.querySelector('#scope');
+const choiceMarks = {
+  mixed: '⇄', 'words-all': '⇄', 'phrases-all': '⇄', all: 'あ', voiced: 'が', semi: 'ぱ',
+  yoon: 'きゃ', sokuon: 'っ', long: 'ー', nasal: 'ん', numbers: '123', times: '◷',
+  food: '食', transport: '駅', daily: '物', greetings: '礼', ordering: '膳',
+  shopping: '円', conversation: '話', travel: '旅',
+};
+const focusChoices = document.querySelector('#focusChoices');
+const scopeChoices = document.querySelector('#scopeChoices');
 const settings = document.querySelector('#practiceSettings');
 const globalSettings = document.querySelector('#globalSettings');
 const sectionButtons = document.querySelectorAll('[data-section]');
-const focusButtons = document.querySelectorAll('[data-focus]');
 const glyphs = document.querySelector('.glyphs');
 const japaneseText = document.querySelector('#japaneseText');
 const hira = document.querySelector('#hira');
@@ -633,7 +619,7 @@ const revealLabel = document.querySelector('#revealLabel');
 const counter = document.querySelector('#counter');
 const sound = document.querySelector('#audio');
 const soundStatus = document.querySelector('#soundStatus');
-const voiceSelect = document.querySelector('#voice');
+const voiceChoices = document.querySelector('#voiceChoices');
 const voiceCredit = document.querySelector('#voiceCredit');
 const volumeSlider = document.querySelector('#volume');
 const volumeValue = document.querySelector('#volumeValue');
@@ -642,6 +628,9 @@ const japaneseVoices = new Map();
 const chosenRange = new Map([['kana', 'all']]);
 const audioPreferenceKey = 'kana-practice-audio';
 let activeSection = 'kana';
+let activeRange = 'all';
+let activeFocus = 'hira';
+let activeVoice = '';
 let preferredVoice = null;
 let utterance;
 let adjustedRecordingUrl;
@@ -669,16 +658,39 @@ function saveAudioPreferences() {
 }
 
 function updateSettingsSummary() {
-  const focus = document.querySelector('[data-focus][aria-pressed=true]');
-  document.querySelector('#currentFocus').textContent = focus.textContent;
-  document.querySelector('#currentScope').textContent = scope.selectedOptions[0]?.textContent ?? '';
+  document.querySelector('#currentFocus').textContent = activeFocus === 'hira' ? '平假名' : '片假名';
+  document.querySelector('#currentScope').textContent = ranges[activeSection].find(([key]) => key === activeRange)[1];
+}
+
+function renderChoices(container, name, items, selected) {
+  container.replaceChildren(...items.map(([key, text, mark]) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.className = 'sr-only choice-input';
+    input.type = 'radio';
+    input.name = name;
+    input.value = key;
+    input.checked = key === selected;
+    const tile = document.createElement('span');
+    tile.className = 'choice-tile';
+    const icon = document.createElement('span');
+    icon.className = 'choice-mark';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = mark;
+    const caption = document.createElement('span');
+    caption.className = 'choice-caption';
+    caption.textContent = text;
+    tile.append(icon, caption);
+    label.append(input, tile);
+    return label;
+  }));
 }
 
 function selectSection(section) {
   activeSection = section;
   for (const button of sectionButtons) button.setAttribute('aria-pressed', String(button.dataset.section === section));
-  scope.replaceChildren(...ranges[section].map(([key, label]) => new Option(label, key)));
-  if (chosenRange.has(section)) scope.value = chosenRange.get(section);
+  activeRange = chosenRange.get(section) ?? ranges[section][0][0];
+  renderChoices(scopeChoices, 'range', ranges[section].map(([key, label]) => [key, label, choiceMarks[key]]), activeRange);
   document.querySelector('#focusField').hidden = section !== 'kana';
   document.querySelector('#focusSummary').hidden = section !== 'kana';
   document.querySelector('#phraseSource').hidden = section !== 'phrases';
@@ -698,14 +710,19 @@ function refreshVoices() {
   const defaultVoice = available.find(voice => /kyoko|きょうこ|キョウコ/i.test(voice.name))
     ?? available.find(voice => voice.default)
     ?? available[0];
-  voiceSelect.replaceChildren(
-    new Option('内置日语语音', ''),
-    ...available.map(voice => new Option(voice.name + '（设备）', voice.voiceURI)),
-  );
-  voiceSelect.value = preferredVoice === '' || japaneseVoices.has(preferredVoice)
+  const focusedVoice = voiceChoices.contains(document.activeElement) ? document.activeElement.value : null;
+  activeVoice = preferredVoice === '' || japaneseVoices.has(preferredVoice)
     ? preferredVoice
     : defaultVoice?.voiceURI ?? '';
-  voiceCredit.hidden = voiceSelect.value !== '';
+  renderChoices(voiceChoices, 'pronunciation-voice', [
+    ['', '内置日语语音', '♪'],
+    ...available.map(voice => [voice.voiceURI, voice.name + '（设备）', '声']),
+  ], activeVoice);
+  if (focusedVoice !== null) {
+    const radios = [...voiceChoices.querySelectorAll('input')];
+    (radios.find(input => input.value === focusedVoice) ?? radios.find(input => input.checked))?.focus();
+  }
+  voiceCredit.hidden = activeVoice !== '';
 }
 
 function stopPronunciation() {
@@ -803,7 +820,7 @@ function showCard() {
 
 function startRound() {
   const previous = card;
-  deck = [...decks.get(scope.value)];
+  deck = [...decks.get(activeRange)];
   for (let index = deck.length - 1; index > 0; index -= 1) {
     const other = Math.floor(Math.random() * (index + 1));
     [deck[index], deck[other]] = [deck[other], deck[index]];
@@ -835,7 +852,7 @@ reveal.addEventListener('click', async event => {
   revealLabel.textContent = '再听一次';
   soundStatus.textContent = '';
   const clipKey = card.audioKey ?? reading;
-  const voice = japaneseVoices.get(voiceSelect.value);
+  const voice = japaneseVoices.get(activeVoice);
   if (!voice || !window.SpeechSynthesisUtterance) {
     await playRecording(request, clipKey);
     return;
@@ -854,8 +871,7 @@ reveal.addEventListener('click', async event => {
     if (utterance === message) utterance = null;
     if (request !== playRequest) return;
     preferredVoice = '';
-    voiceSelect.value = '';
-    voiceCredit.hidden = false;
+    refreshVoices();
     void playRecording(request, clipKey);
   };
   utterance = message;
@@ -955,15 +971,17 @@ reveal.addEventListener('pointercancel', event => {
   clearDrag();
 });
 
-scope.addEventListener('change', () => {
-  chosenRange.set(activeSection, scope.value);
+scopeChoices.addEventListener('change', event => {
+  activeRange = event.target.value;
+  chosenRange.set(activeSection, activeRange);
   updateSettingsSummary();
   stopTurnAnimation();
   startRound();
 });
-voiceSelect.addEventListener('change', () => {
-  preferredVoice = voiceSelect.value;
-  voiceCredit.hidden = voiceSelect.value !== '';
+voiceChoices.addEventListener('change', event => {
+  activeVoice = event.target.value;
+  preferredVoice = activeVoice;
+  voiceCredit.hidden = activeVoice !== '';
   saveAudioPreferences();
   playRequest += 1;
   stopPronunciation();
@@ -1001,14 +1019,13 @@ document.addEventListener('keydown', event => {
   if (!event.repeat) action.click();
 });
 
-for (const button of focusButtons) {
-  button.addEventListener('click', () => {
-    for (const choice of focusButtons) choice.setAttribute('aria-pressed', String(choice === button));
-    const tile = tiles[button.dataset.focus];
-    if (glyphs.firstElementChild !== tile) glyphs.prepend(tile);
-    updateSettingsSummary();
-  });
-}
+renderChoices(focusChoices, 'kana-focus', [['hira', '平假名', 'あ'], ['kata', '片假名', 'ア']], activeFocus);
+focusChoices.addEventListener('change', event => {
+  activeFocus = event.target.value;
+  const tile = tiles[activeFocus];
+  if (glyphs.firstElementChild !== tile) glyphs.prepend(tile);
+  updateSettingsSummary();
+});
 
 selectSection('kana');
 </script>
