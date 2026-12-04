@@ -1043,7 +1043,9 @@ scopeChoices.addEventListener('change', event => {
   stopTurnAnimation();
   startRound();
 });
-voiceChoices.addEventListener('change', event => {
+function chooseVoice(event) {
+  if (!(event.target instanceof HTMLInputElement) || !event.target.checked) return;
+  if (activeVoice === event.target.value && preferredVoice === activeVoice) return;
   activeVoice = event.target.value;
   preferredVoice = activeVoice;
   voiceCredit.hidden = activeVoice !== '';
@@ -1051,7 +1053,10 @@ voiceChoices.addEventListener('change', event => {
   playRequest += 1;
   stopPronunciation();
   soundStatus.textContent = '';
-});
+}
+
+voiceChoices.addEventListener('click', chooseVoice);
+voiceChoices.addEventListener('change', chooseVoice);
 volumeSlider.addEventListener('input', () => {
   volumeValue.value = volumeSlider.value + '%';
   playRequest += 1;
