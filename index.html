@@ -693,7 +693,7 @@ button.icon-button:focus-visible,
           <div class="choice-grid choice-grid--pair" id="voiceChoices"></div>
           <p id="voiceDiagnostics" class="voice-credits" hidden></p>
           <p id="deviceVoiceHint" class="voice-credits" hidden data-en="iPhone Silent Mode can mute device voices. If you hear nothing, turn off Silent Mode and tap the card again.">iPhone 开启静音模式时，设备语音可能听不见。若无声，请关闭静音模式，再点一次卡片。</p>
-          <p id="voiceCredit" class="voice-credits" hidden><span lang="zh-CN">内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></span><span lang="en" hidden>Built-in audio uses Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a> (Nagoya Institute of Technology, MMDAgent Project Team, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) · ん by <a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117 (public domain)</a></span></p>
+          <p id="voiceCredit" class="voice-credits"><span lang="zh-CN">内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></span><span lang="en" hidden>Built-in audio uses Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a> (Nagoya Institute of Technology, MMDAgent Project Team, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) · ん by <a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117 (public domain)</a></span></p>
         </fieldset>
         <div class="field volume-field">
           <div class="volume-row"><label for="volume" data-en="Voice Volume">发音音量</label><output for="volume" id="volumeValue">100%</output></div>
@@ -869,12 +869,13 @@ let activeFocus = 'hira';
 let activeMode = 'meaning';
 let listeningPending = false;
 let retryOnReveal = false;
-let activeVoice = '';
+let activeVoice = systemJapaneseVoice;
 let preferredVoice = null;
 let utterance;
 let speechStartTimer;
 let adjustedRecordingUrl;
 let recordingKey;
+let fallbackRetry;
 let playIndicator = reveal;
 
 try {
@@ -885,7 +886,7 @@ try {
 
 try {
   const saved = JSON.parse(localStorage.getItem(audioPreferenceKey));
-  if (typeof saved?.voice === 'string') preferredVoice = saved.voice;
+  if (typeof saved?.voice === 'string' && saved.voice) preferredVoice = saved.voice;
   if (Number.isInteger(saved?.volume) && saved.volume >= 0 && saved.volume <= 100) {
     volumeSlider.value = saved.volume;
   }
@@ -1031,7 +1032,7 @@ function refreshVoices() {
     ?? available.find(voice => voice.default)
     ?? available[0];
   const focusedVoice = voiceChoices.contains(document.activeElement) ? document.activeElement.value : null;
-  activeVoice = preferredVoice ?? defaultVoice?.voiceURI ?? '';
+  activeVoice = preferredVoice ?? defaultVoice?.voiceURI ?? systemJapaneseVoice;
   renderVoiceOptions();
   if (focusedVoice !== null) {
     const radios = [...voiceChoices.querySelectorAll('input')];
@@ -1042,7 +1043,7 @@ function refreshVoices() {
 function renderVoiceOptions() {
   const voices = [...japaneseVoices.values()];
   const labels = new Map();
-  const choices = [['', textFor('内置日语语音', 'Built-in Japanese Voice'), 'speaker']];
+  const choices = [];
   if (speechSynth && window.SpeechSynthesisUtterance) {
     choices.push([systemJapaneseVoice, textFor('系统默认日语（设备）', 'System Default Japanese (Device)'), 'speaker']);
   }
@@ -1065,6 +1066,7 @@ function renderVoiceOptions() {
     choices.push([activeVoice, textFor('已选设备语音暂不可用', 'Selected Device Voice Unavailable'), 'speaker']);
   }
   renderChoices(voiceChoices, 'pronunciation-voice', choices, activeVoice);
+  deviceVoiceHint.hidden = !isIPhone || !speechSynth;
   if (showVoiceDiagnostics) {
     const local = voices.filter(voice => voice.localService);
     const online = voices.filter(voice => !voice.localService);
@@ -1074,8 +1076,6 @@ function renderVoiceOptions() {
       `浏览器返回的日语语音共 ${voices.length} 个。本地 ${local.length} 个（${describe(local)}），非本地 ${online.length} 个（${describe(online)}）。`,
       `Browser reports ${voices.length} Japanese voices. Local: ${local.length} (${describe(local)}). Non-local: ${online.length} (${describe(online)}).`);
   }
-  voiceCredit.hidden = activeVoice !== '';
-  deviceVoiceHint.hidden = !isIPhone || activeVoice === '';
 }
 
 function updateLanguage() {
@@ -1149,10 +1149,16 @@ async function playRecording(request, clipKey) {
     }
     sound.currentTime = 0;
     await sound.play();
-  } catch {
+    if (request === playRequest) setSoundError('fallback');
+  } catch (error) {
     if (request !== playRequest) return;
     retryOnReveal = reveal.hasAttribute('data-listening');
-    setSoundError(retryOnReveal ? 'autoplay' : 'playback');
+    if (error?.name === 'NotAllowedError') {
+      fallbackRetry = { clipKey, voice: activeVoice };
+      setSoundError('fallback-retry');
+    } else {
+      setSoundError('playback');
+    }
   }
 }
 
@@ -1160,14 +1166,12 @@ function setSoundError(error) {
   const status = dialoguePanel.open ? dialogueSoundStatus : soundStatus;
   if (error) status.dataset.error = error;
   else delete status.dataset.error;
-  status.textContent = error === 'autoplay'
-    ? textFor('无法自动播放。点卡片可查看答案并听发音。', 'Autoplay is unavailable. Tap the card to see the answer and hear it.')
-    : error === 'playback'
-      ? textFor('发音播放失败。请重试，或用另一个浏览器打开此文件。', 'Audio could not play. Try again or open the page in another browser.')
-      : error === 'device-voice'
-        ? textFor('设备语音未能播放。请再点一次，或在全局设置试用「系统默认日语（设备）」。',
-          'Device speech did not play. Tap again or try System Default Japanese (Device) in Global Settings.')
-        : '';
+  const messages = {
+    fallback: ['设备语音未能播放，已使用备用录音。', 'Device speech was unavailable. A backup recording played.'],
+    'fallback-retry': ['设备语音未能播放。请再点一次喇叭以播放备用录音。', 'Device speech was unavailable. Tap the speaker again to play the backup recording.'],
+    playback: ['发音播放失败，请重试。', 'Audio could not play. Please try again.'],
+  };
+  status.textContent = error ? textFor(...messages[error]) : '';
 }
 
 let card;
@@ -1300,19 +1304,16 @@ async function pronounceCard(entry = card, indicator = reveal) {
   retryOnReveal = false;
   setSoundError();
   const clipKey = entry.audioKey ?? entry.romaji;
-  if (activeVoice === '') {
+  const retryBackup = fallbackRetry?.clipKey === clipKey && fallbackRetry.voice === activeVoice;
+  fallbackRetry = undefined;
+  if (retryBackup) {
     await playRecording(request, clipKey);
     return;
   }
 
-  function showDeviceSpeechError() {
-    retryOnReveal = reveal.hasAttribute('data-listening');
-    setSoundError('device-voice');
-  }
-
   const voice = japaneseVoices.get(activeVoice);
   if (!speechSynth || !window.SpeechSynthesisUtterance || (!voice && activeVoice !== systemJapaneseVoice)) {
-    showDeviceSpeechError();
+    await playRecording(request, clipKey);
     return;
   }
 
@@ -1338,7 +1339,7 @@ async function pronounceCard(entry = card, indicator = reveal) {
     return true;
   }
   function failSpeech() {
-    if (finishSpeech()) showDeviceSpeechError();
+    if (finishSpeech()) void playRecording(request, clipKey);
   }
   message.onstart = () => {
     if (utterance !== message) return;
@@ -1351,7 +1352,7 @@ async function pronounceCard(entry = card, indicator = reveal) {
   speechStartTimer = setTimeout(() => {
     if (!finishSpeech()) return;
     speechSynth.cancel();
-    showDeviceSpeechError();
+    void playRecording(request, clipKey);
   }, 3000);
   try {
     if (speechSynth.paused) speechSynth.resume();
@@ -1517,8 +1518,7 @@ function chooseVoice(event) {
   if (activeVoice === event.target.value && preferredVoice === activeVoice) return;
   activeVoice = event.target.value;
   preferredVoice = activeVoice;
-  voiceCredit.hidden = activeVoice !== '';
-  deviceVoiceHint.hidden = !isIPhone || activeVoice === '';
+  fallbackRetry = undefined;
   saveAudioPreferences();
   playRequest += 1;
   stopPronunciation();
