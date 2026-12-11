@@ -691,6 +691,7 @@ button.icon-button:focus-visible,
         <fieldset class="field voice-field">
           <legend data-en="Japanese Voice">发音语音</legend>
           <div class="choice-grid choice-grid--pair" id="voiceChoices"></div>
+          <p id="voiceDiagnostics" class="voice-credits" hidden></p>
           <p id="deviceVoiceHint" class="voice-credits" hidden data-en="iPhone Silent Mode can mute device voices. If you hear nothing, turn off Silent Mode and tap the card again.">iPhone 开启静音模式时，设备语音可能听不见。若无声，请关闭静音模式，再点一次卡片。</p>
           <p id="voiceCredit" class="voice-credits" hidden><span lang="zh-CN">内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></span><span lang="en" hidden>Built-in audio uses Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a> (Nagoya Institute of Technology, MMDAgent Project Team, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) · ん by <a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117 (public domain)</a></span></p>
         </fieldset>
@@ -849,6 +850,8 @@ const soundStatus = document.querySelector('#soundStatus');
 const voiceChoices = document.querySelector('#voiceChoices');
 const voiceCredit = document.querySelector('#voiceCredit');
 const deviceVoiceHint = document.querySelector('#deviceVoiceHint');
+const voiceDiagnostics = document.querySelector('#voiceDiagnostics');
+const showVoiceDiagnostics = new URLSearchParams(location.search).get('voice-diagnostics') === '1';
 const isIPhone = /iPhone/i.test(navigator.userAgent);
 const volumeSlider = document.querySelector('#volume');
 const volumeValue = document.querySelector('#volumeValue');
@@ -1019,11 +1022,11 @@ function selectSection(section) {
 function refreshVoices() {
   japaneseVoices.clear();
   for (const voice of speechSynth?.getVoices() ?? []) {
-    if (voice.localService && /^ja(?:[-_]|$)/i.test(voice.lang)) {
+    if (/^ja(?:[-_]|$)/i.test(voice.lang)) {
       japaneseVoices.set(voice.voiceURI, voice);
     }
   }
-  const available = [...japaneseVoices.values()];
+  const available = [...japaneseVoices.values()].filter(voice => voice.localService);
   const defaultVoice = available.find(voice => /kyoko|きょうこ|キョウコ/i.test(voice.name))
     ?? available.find(voice => voice.default)
     ?? available[0];
@@ -1045,12 +1048,22 @@ function renderVoiceOptions() {
   for (const voice of voices) {
     const matching = voices.filter(option => option.name === voice.name);
     const label = matching.length > 1 ? voice.name + ' ' + (matching.indexOf(voice) + 1) : voice.name;
-    choices.push([voice.voiceURI, label + textFor('（设备）', ' (Device)'), 'speaker']);
+    const sourceLabel = voice.localService ? textFor('（设备）', ' (Device)') : textFor('（浏览器在线）', ' (Browser Online)');
+    choices.push([voice.voiceURI, label + sourceLabel, 'speaker']);
   }
   if (activeVoice && !choices.some(([key]) => key === activeVoice)) {
     choices.push([activeVoice, textFor('已选设备语音暂不可用', 'Selected Device Voice Unavailable'), 'speaker']);
   }
   renderChoices(voiceChoices, 'pronunciation-voice', choices, activeVoice);
+  if (showVoiceDiagnostics) {
+    const local = voices.filter(voice => voice.localService);
+    const online = voices.filter(voice => !voice.localService);
+    const describe = entries => entries.map(voice => voice.name + ' [' + voice.lang + ']').join('、') || textFor('无', 'None');
+    voiceDiagnostics.hidden = false;
+    voiceDiagnostics.textContent = textFor(
+      `浏览器返回的日语语音共 ${voices.length} 个。本地 ${local.length} 个（${describe(local)}），非本地 ${online.length} 个（${describe(online)}）。`,
+      `Browser reports ${voices.length} Japanese voices. Local: ${local.length} (${describe(local)}). Non-local: ${online.length} (${describe(online)}).`);
+  }
   voiceCredit.hidden = activeVoice !== '';
   deviceVoiceHint.hidden = !isIPhone || activeVoice === '';
 }
