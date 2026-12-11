@@ -691,6 +691,7 @@ button.icon-button:focus-visible,
         <fieldset class="field voice-field">
           <legend data-en="Japanese Voice">发音语音</legend>
           <div class="choice-grid choice-grid--pair" id="voiceChoices"></div>
+          <p id="deviceVoiceHint" class="voice-credits" hidden data-en="iPhone Silent Mode can mute device voices. If you hear nothing, turn off Silent Mode and tap the card again.">iPhone 开启静音模式时，设备语音可能听不见。若无声，请关闭静音模式，再点一次卡片。</p>
           <p id="voiceCredit" class="voice-credits" hidden><span lang="zh-CN">内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></span><span lang="en" hidden>Built-in audio uses Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a> (Nagoya Institute of Technology, MMDAgent Project Team, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) · ん by <a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117 (public domain)</a></span></p>
         </fieldset>
         <div class="field volume-field">
@@ -847,6 +848,8 @@ const sound = document.querySelector('#audio');
 const soundStatus = document.querySelector('#soundStatus');
 const voiceChoices = document.querySelector('#voiceChoices');
 const voiceCredit = document.querySelector('#voiceCredit');
+const deviceVoiceHint = document.querySelector('#deviceVoiceHint');
+const isIPhone = /iPhone/i.test(navigator.userAgent);
 const volumeSlider = document.querySelector('#volume');
 const volumeValue = document.querySelector('#volumeValue');
 const speechSynth = window.speechSynthesis;
@@ -1049,6 +1052,7 @@ function renderVoiceOptions() {
   }
   renderChoices(voiceChoices, 'pronunciation-voice', choices, activeVoice);
   voiceCredit.hidden = activeVoice !== '';
+  deviceVoiceHint.hidden = !isIPhone || activeVoice === '';
 }
 
 function updateLanguage() {
@@ -1491,6 +1495,7 @@ function chooseVoice(event) {
   activeVoice = event.target.value;
   preferredVoice = activeVoice;
   voiceCredit.hidden = activeVoice !== '';
+  deviceVoiceHint.hidden = !isIPhone || activeVoice === '';
   saveAudioPreferences();
   playRequest += 1;
   stopPronunciation();
