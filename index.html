@@ -1041,14 +1041,24 @@ function refreshVoices() {
 
 function renderVoiceOptions() {
   const voices = [...japaneseVoices.values()];
+  const labels = new Map();
   const choices = [['', textFor('内置日语语音', 'Built-in Japanese Voice'), 'speaker']];
   if (speechSynth && window.SpeechSynthesisUtterance) {
     choices.push([systemJapaneseVoice, textFor('系统默认日语（设备）', 'System Default Japanese (Device)'), 'speaker']);
   }
   for (const voice of voices) {
     const matching = voices.filter(option => option.name === voice.name);
-    const label = matching.length > 1 ? voice.name + ' ' + (matching.indexOf(voice) + 1) : voice.name;
+    let label = matching.length > 1 ? voice.name + ' ' + (matching.indexOf(voice) + 1) : voice.name;
+    const id = voice.voiceURI.toLowerCase();
+    if (voice.localService && voice.name === 'Kyoko') {
+      if (id === 'com.apple.voice.compact.ja-jp.kyoko' || id === 'com.apple.ttsbundle.kyoko-compact') {
+        label = textFor('Kyoko（普通版）', 'Kyoko (Standard)');
+      } else if (id === 'com.apple.voice.enhanced.ja-jp.kyoko') {
+        label = textFor('Kyoko（优化音质）', 'Kyoko (Enhanced)');
+      }
+    }
     const sourceLabel = voice.localService ? textFor('（设备）', ' (Device)') : textFor('（浏览器在线）', ' (Browser Online)');
+    labels.set(voice.voiceURI, label);
     choices.push([voice.voiceURI, label + sourceLabel, 'speaker']);
   }
   if (activeVoice && !choices.some(([key]) => key === activeVoice)) {
@@ -1058,7 +1068,7 @@ function renderVoiceOptions() {
   if (showVoiceDiagnostics) {
     const local = voices.filter(voice => voice.localService);
     const online = voices.filter(voice => !voice.localService);
-    const describe = entries => entries.map(voice => voice.name + ' [' + voice.lang + ']').join('、') || textFor('无', 'None');
+    const describe = entries => entries.map(voice => labels.get(voice.voiceURI) + ' [' + voice.lang + ', ' + voice.voiceURI + ']').join('、') || textFor('无', 'None');
     voiceDiagnostics.hidden = false;
     voiceDiagnostics.textContent = textFor(
       `浏览器返回的日语语音共 ${voices.length} 个。本地 ${local.length} 个（${describe(local)}），非本地 ${online.length} 个（${describe(online)}）。`,
