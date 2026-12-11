@@ -850,6 +850,7 @@ const voiceCredit = document.querySelector('#voiceCredit');
 const volumeSlider = document.querySelector('#volume');
 const volumeValue = document.querySelector('#volumeValue');
 const speechSynth = window.speechSynthesis;
+const systemJapaneseVoice = 'system-ja';
 const japaneseVoices = new Map();
 const chosenRange = new Map([['kana', 'all']]);
 const chosenMode = new Map();
@@ -865,6 +866,7 @@ let retryOnReveal = false;
 let activeVoice = '';
 let preferredVoice = null;
 let utterance;
+let speechStartTimer;
 let adjustedRecordingUrl;
 let recordingKey;
 let playIndicator = reveal;
@@ -1023,9 +1025,7 @@ function refreshVoices() {
     ?? available.find(voice => voice.default)
     ?? available[0];
   const focusedVoice = voiceChoices.contains(document.activeElement) ? document.activeElement.value : null;
-  activeVoice = preferredVoice === '' || japaneseVoices.has(preferredVoice)
-    ? preferredVoice
-    : defaultVoice?.voiceURI ?? '';
+  activeVoice = preferredVoice ?? defaultVoice?.voiceURI ?? '';
   renderVoiceOptions();
   if (focusedVoice !== null) {
     const radios = [...voiceChoices.querySelectorAll('input')];
@@ -1034,11 +1034,20 @@ function refreshVoices() {
 }
 
 function renderVoiceOptions() {
-  renderChoices(voiceChoices, 'pronunciation-voice', [
-    ['', textFor('内置日语语音', 'Built-in Japanese Voice'), 'speaker'],
-    ...Array.from(japaneseVoices.values(), voice =>
-      [voice.voiceURI, voice.name + textFor('（设备）', ' (Device)'), 'speaker']),
-  ], activeVoice);
+  const voices = [...japaneseVoices.values()];
+  const choices = [['', textFor('内置日语语音', 'Built-in Japanese Voice'), 'speaker']];
+  if (speechSynth && window.SpeechSynthesisUtterance) {
+    choices.push([systemJapaneseVoice, textFor('系统默认日语（设备）', 'System Default Japanese (Device)'), 'speaker']);
+  }
+  for (const voice of voices) {
+    const matching = voices.filter(option => option.name === voice.name);
+    const label = matching.length > 1 ? voice.name + ' ' + (matching.indexOf(voice) + 1) : voice.name;
+    choices.push([voice.voiceURI, label + textFor('（设备）', ' (Device)'), 'speaker']);
+  }
+  if (activeVoice && !choices.some(([key]) => key === activeVoice)) {
+    choices.push([activeVoice, textFor('已选设备语音暂不可用', 'Selected Device Voice Unavailable'), 'speaker']);
+  }
+  renderChoices(voiceChoices, 'pronunciation-voice', choices, activeVoice);
   voiceCredit.hidden = activeVoice !== '';
 }
 
@@ -1061,6 +1070,7 @@ function updateLanguage() {
 function stopPronunciation() {
   playIndicator.removeAttribute('data-playing');
   sound.pause();
+  clearTimeout(speechStartTimer);
   if (utterance) {
     utterance = null;
     speechSynth.cancel();
@@ -1127,7 +1137,10 @@ function setSoundError(error) {
     ? textFor('无法自动播放。点卡片可查看答案并听发音。', 'Autoplay is unavailable. Tap the card to see the answer and hear it.')
     : error === 'playback'
       ? textFor('发音播放失败。请重试，或用另一个浏览器打开此文件。', 'Audio could not play. Try again or open the page in another browser.')
-      : '';
+      : error === 'device-voice'
+        ? textFor('设备语音未能播放。请再点一次，或在全局设置试用「系统默认日语（设备）」。',
+          'Device speech did not play. Tap again or try System Default Japanese (Device) in Global Settings.')
+        : '';
 }
 
 let card;
@@ -1260,36 +1273,65 @@ async function pronounceCard(entry = card, indicator = reveal) {
   retryOnReveal = false;
   setSoundError();
   const clipKey = entry.audioKey ?? entry.romaji;
-  const voice = japaneseVoices.get(activeVoice);
-  if (!voice || !window.SpeechSynthesisUtterance) {
+  if (activeVoice === '') {
     await playRecording(request, clipKey);
     return;
   }
+
+  function showDeviceSpeechError() {
+    retryOnReveal = reveal.hasAttribute('data-listening');
+    setSoundError('device-voice');
+  }
+
+  const voice = japaneseVoices.get(activeVoice);
+  if (!speechSynth || !window.SpeechSynthesisUtterance || (!voice && activeVoice !== systemJapaneseVoice)) {
+    showDeviceSpeechError();
+    return;
+  }
+
+  // Request media playback on browsers that expose the audio session API.
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch {
+    // The speech engine can still be tried when the session type is unavailable.
+  }
+
   const exceptions = { wo: 'オ', di: 'ジ', du: 'ズ' };
   const spoken = entry.spoken ?? exceptions[clipKey] ?? entry.kata;
   const message = new SpeechSynthesisUtterance(spoken);
-  message.lang = voice.lang;
-  message.voice = voice;
+  message.lang = voice?.lang ?? 'ja-JP';
+  if (voice) message.voice = voice;
   message.rate = 0.9;
   message.volume = volumeSlider.valueAsNumber / 100;
-  message.onstart = () => {
-    if (utterance === message) indicator.setAttribute('data-playing', '');
-  };
   function finishSpeech() {
-    if (utterance !== message) return;
+    if (request !== playRequest || utterance !== message) return false;
+    clearTimeout(speechStartTimer);
     utterance = null;
     indicator.removeAttribute('data-playing');
+    return true;
   }
-  message.onend = finishSpeech;
-  message.onerror = () => {
-    finishSpeech();
-    if (request !== playRequest) return;
-    preferredVoice = '';
-    refreshVoices();
-    void playRecording(request, clipKey);
+  function failSpeech() {
+    if (finishSpeech()) showDeviceSpeechError();
+  }
+  message.onstart = () => {
+    if (utterance !== message) return;
+    clearTimeout(speechStartTimer);
+    indicator.setAttribute('data-playing', '');
   };
+  message.onend = finishSpeech;
+  message.onerror = failSpeech;
   utterance = message;
-  speechSynth.speak(message);
+  speechStartTimer = setTimeout(() => {
+    if (!finishSpeech()) return;
+    speechSynth.cancel();
+    showDeviceSpeechError();
+  }, 3000);
+  try {
+    if (speechSynth.paused) speechSynth.resume();
+    speechSynth.speak(message);
+  } catch {
+    failSpeech();
+  }
 }
 
 function openDialogue() {
