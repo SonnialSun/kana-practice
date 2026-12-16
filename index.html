@@ -190,7 +190,7 @@
     font-weight: 600;
     line-height: 1.25;
   }
-  .ui-page-subtitle {
+  .ui-page-subtitle, .ui-secondary-text {
     color: var(--ui-muted);
     font-size: var(--ui-type-secondary);
     line-height: 1.6;
@@ -448,6 +448,19 @@
     :is(.ui-card-grid, .ui-card-cover-grid):not(.ui-card-grid--stacked) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ui-card-grid--stacked { max-inline-size: 442px; }
   }
+  .ui-settings-trigger {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-2);
+    color: var(--ui-text);
+    font: inherit;
+    font-size: var(--ui-type-body);
+    cursor: pointer;
+  }
+  .ui-settings-trigger > .ui-settings-summary { flex: 1; }
+  .ui-settings-trigger > .ui-icon { flex: none; }
   .ui-settings-summary {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 7ch), 1fr));
@@ -953,6 +966,11 @@
     border-end-start-radius: 0;
     background: var(--ui-control-rest);
   }
+  .ui-message-text {
+    display: grid;
+    gap: var(--ui-compact-text-gap);
+    min-inline-size: 0;
+  }
   .ui-message[data-align="end"] .ui-message-body {
     border-end-start-radius: var(--ui-radius-control);
     border-end-end-radius: 0;
@@ -1010,6 +1028,7 @@
     font-weight: 600;
     line-height: var(--ui-dialog-title-line);
   }
+  .ui-dialog .ui-dialog-title[tabindex="-1"]:focus { outline: none; }
   .ui-dialog-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1111,22 +1130,23 @@ body { margin: 0; background: var(--ui-canvas); }
   padding-inline: var(--ui-space-1);
   text-align: center;
 }
-#settingsSummary { flex: 1; max-inline-size: 360px; }
+#settingsSummary { max-inline-size: 360px; }
 :is(#practiceSettings, #globalSettings) .ui-dialog-body { align-content: start; }
 .kana-choice > span { padding: var(--ui-space-1); }
 
-.settings-launch { display: flex; justify-content: space-between; align-items: center; gap: var(--ui-space-2); }
 .kana-practice p, .kana-practice fieldset, .kana-practice legend { margin: 0; }
 .kana-practice fieldset { min-width: 0; border: 0; padding: 0; }
 .kana-field { display: grid; gap: var(--ui-space-2); }
 .kana-field legend { padding: 0; margin-block-end: var(--ui-space-2); }
 .kana-choice .ui-choice-mark { display: grid; place-items: center; min-block-size: 24px; }
 .kana-choice .ui-choice-mark .ui-icon { inline-size: 24px; block-size: 24px; }
+.voice-credits { overflow-wrap: anywhere; }
+.voice-credits a { color: inherit; text-underline-offset: 2px; }
 .volume-row { display: flex; justify-content: space-between; gap: var(--ui-space-2); }
 .kana-dialogue-status { margin-block-start: var(--ui-space-2); }
 .kana-resources ul { margin: 0; padding-inline-start: var(--ui-space-4); }
 .kana-resources a { color: inherit; overflow-wrap: anywhere; text-underline-offset: 2px; }
-.kana-card-area { display: flex; flex: 1; flex-direction: column; gap: var(--ui-space-2); min-width: 0; }
+.kana-card-area { position: relative; display: flex; flex: 1; flex-direction: column; gap: var(--ui-space-2); min-width: 0; }
 .deck-stack {
   position: relative;
   container-type: size;
@@ -1182,15 +1202,41 @@ body { margin: 0; background: var(--ui-canvas); }
   inset-block-end: var(--ui-space-2);
   inset-inline-end: var(--ui-space-2);
 }
-.kana-status { text-align: center; }
+.kana-status {
+  position: absolute;
+  z-index: 3;
+  inset: var(--ui-space-2) var(--ui-space-4) auto;
+  background: var(--ui-surface);
+  text-align: center;
+  pointer-events: none;
+}
+.kana-status:empty { display: none; }
 .kana-dialogue-status:not(:empty) { padding-block-start: var(--ui-space-2); }
 .touch-guide { display: none; }
 @media (hover: none) and (pointer: coarse) {
+  html, body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .kana-practice {
+    block-size: 100dvh;
+    min-block-size: 0;
+    padding-block-start: clamp(12px, 3dvh, 24px);
+  }
+  .kana-card-area { min-block-size: 0; }
+  .deck-stack { flex: 1; min-block-size: 0; block-size: auto; }
+  .deck-stack, .deck-stack .answer { touch-action: pinch-zoom; }
+  .kana-practice .ui-dialog-body { overscroll-behavior: contain; }
   .touch-guide { display: inline; }
   .keyboard-guide { display: none; }
 }
 @media (max-height: 480px) {
   .kana-practice { padding-block: var(--ui-space-2); gap: var(--ui-space-2); }
+}
+@media (max-height: 480px) and (hover: none) and (pointer: coarse) {
+  .kana-header .ui-page-title { font-size: var(--ui-type-section); }
+  .ui-settings-trigger.ui-panel { padding-block: var(--ui-space-1); }
+  .study-card { grid-template-rows: minmax(0, 1fr) clamp(36px, 26cqh, 64px) var(--ui-control-height); }
 }
 </style>
 </head>
@@ -1227,7 +1273,7 @@ body { margin: 0; background: var(--ui-canvas); }
     <label class="ui-choice"><input type="radio" name="practice-section" data-section="words" value="words"><span data-en="Vocabulary">常用词语</span></label>
     <label class="ui-choice"><input type="radio" name="practice-section" data-section="phrases" value="phrases"><span data-en="Phrases">常用短句</span></label>
   </div>
-  <button type="button" class="settings-launch ui-panel" data-ui-dialog="practiceSettings" id="settingsButton" aria-haspopup="dialog" aria-controls="practiceSettings" aria-label="练习设置" data-en-label="Practice Settings" aria-describedby="settingsSummary">
+  <button type="button" class="ui-settings-trigger ui-panel" data-ui-dialog="practiceSettings" id="settingsButton" aria-haspopup="dialog" aria-controls="practiceSettings" aria-label="练习设置" data-en-label="Practice Settings" aria-describedby="settingsSummary">
     <span class="ui-settings-summary" id="settingsSummary">
       <span id="focusSummary"><span class="ui-body-description" data-en="Kana Focus">练习重点</span><span class="ui-settings-value" id="currentFocus">平假名</span></span>
       <span id="modeSummary" hidden><span class="ui-body-description" data-en="Practice Mode">练习方式</span><span class="ui-settings-value" id="currentMode"></span></span>
@@ -1272,9 +1318,9 @@ body { margin: 0; background: var(--ui-canvas); }
         <fieldset class="kana-field voice-field">
           <legend class="ui-subsection-title" data-en="Japanese Voice">发音语音</legend>
           <div class="ui-choice-grid" id="voiceChoices"></div>
-          <p id="voiceDiagnostics" class="voice-credits" hidden></p>
-          <p id="deviceVoiceHint" class="voice-credits" hidden data-en="iPhone Silent Mode can mute device voices. If you hear nothing, turn off Silent Mode and tap the card again.">iPhone 开启静音模式时，设备语音可能听不见。若无声，请关闭静音模式，再点一次卡片。</p>
-          <p id="voiceCredit" class="voice-credits"><span lang="zh-CN">内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></span><span lang="en" hidden>Built-in audio uses Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a> (Nagoya Institute of Technology, MMDAgent Project Team, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) · ん by <a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117 (public domain)</a></span></p>
+          <p id="voiceDiagnostics" class="voice-credits ui-secondary-text" hidden></p>
+          <p id="deviceVoiceHint" class="voice-credits ui-secondary-text" hidden data-en="iPhone Silent Mode can mute device voices. If you hear nothing, turn off Silent Mode and tap the card again.">iPhone 开启静音模式时，设备语音可能听不见。若无声，请关闭静音模式，再点一次卡片。</p>
+          <p id="voiceCredit" class="voice-credits ui-secondary-text"><span lang="zh-CN">内置语音使用 Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a>（名古屋工业大学 MMDAgent Project Team，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>） · 「ん」<a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117（公有领域）</a></span><span lang="en" hidden>Built-in audio uses Open JTalk · <a href="https://github.com/tsukumijima/pyopenjtalk-plus/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice">HTS Voice Mei</a> (Nagoya Institute of Technology, MMDAgent Project Team, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) · ん by <a href="https://commons.wikimedia.org/wiki/File:Japanese_N.ogg">Hakatanoshio117117 (public domain)</a></span></p>
         </fieldset>
         <div class="kana-field volume-field">
           <div class="volume-row"><label for="volume" data-en="Voice Volume">发音音量</label><output for="volume" id="volumeValue">100%</output></div>
@@ -2105,7 +2151,7 @@ function openDialogue() {
     const translation = document.createElement('span');
     translation.className = 'ui-body-description';
     translation.textContent = textFor(line.meaning, line.meaningEn);
-    text.className = "ui-stack";
+    text.className = "ui-message-text";
     text.append(japanese, translation);
 
     const play = document.createElement('button');
